@@ -1,0 +1,189 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "registration_number": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Государственный регистрационный номер",
+      "title": "Registration Number"
+    },
+    "vin_pin": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "VIN/PIN — идентификационный номер",
+      "title": "Vin Pin"
+    },
+    "vehicle_type": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Тип ТС",
+      "title": "Vehicle Type"
+    },
+    "category": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Категория без уточнения классификации",
+      "title": "Category"
+    },
+    "manufacture_year": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Год изготовления / выпуска",
+      "title": "Manufacture Year"
+    },
+    "chassis_number": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Шасси / рама",
+      "title": "Chassis Number"
+    },
+    "body_number": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Кузов / кабина / прицеп",
+      "title": "Body Number"
+    },
+    "body_color": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Цвет",
+      "title": "Body Color"
+    },
+    "type_approval_number": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Одобрение типа ТС №",
+      "title": "Type Approval Number"
+    },
+    "environmental_class": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Экологический класс",
+      "title": "Environmental Class"
+    },
+    "vehicle_passport_number": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Номер паспорта ТС",
+      "title": "Vehicle Passport Number"
+    },
+    "max_permissible_mass_kg": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Технически допустимая максимальная масса, кг",
+      "title": "Max Permissible Mass Kg"
+    },
+    "curb_mass_kg": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Масса в снаряжённом состоянии, кг",
+      "title": "Curb Mass Kg"
+    },
+    "make_model": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Описание техники",
+      "title": "Make Model"
+    }
+  },
+  "title": "STSMask",
+  "type": "object"
+}

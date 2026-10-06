@@ -1,0 +1,18 @@
+{
+  "max_attempts": 2,
+  "verify_required": false,
+  "backends": [
+    {
+      "kind": "lmstudio",
+      "model": "gemma4-ocr",
+      "base_url": "http://127.0.0.1:1234/v1",
+      "timeout": 180
+    },
+    {
+      "kind": "lmstudio",
+      "model": "qwen38-ocr",
+      "base_url": "http://127.0.0.1:1234/v1",
+      "timeout": 180
+    }
+  ]
+}

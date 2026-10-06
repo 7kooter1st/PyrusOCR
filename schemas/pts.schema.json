@@ -1,0 +1,228 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "vin_pin": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "VIN/PIN — идентификационный номер",
+      "title": "Vin Pin"
+    },
+    "vehicle_type": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Тип ТС",
+      "title": "Vehicle Type"
+    },
+    "category": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Категория без уточнения классификации",
+      "title": "Category"
+    },
+    "manufacture_year": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Год изготовления / выпуска",
+      "title": "Manufacture Year"
+    },
+    "engine_number": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Номер двигателя",
+      "title": "Engine Number"
+    },
+    "chassis_number": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Шасси / рама",
+      "title": "Chassis Number"
+    },
+    "body_number": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Кузов / кабина / прицеп",
+      "title": "Body Number"
+    },
+    "body_color": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Цвет",
+      "title": "Body Color"
+    },
+    "engine_power_kw": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Мощность, кВт",
+      "title": "Engine Power Kw"
+    },
+    "engine_power_hp": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Мощность, л. с.",
+      "title": "Engine Power Hp"
+    },
+    "engine_displacement_cm3": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Рабочий объём, см³",
+      "title": "Engine Displacement Cm3"
+    },
+    "environmental_class": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Экологический класс",
+      "title": "Environmental Class"
+    },
+    "max_permissible_mass_kg": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Технически допустимая максимальная масса, кг",
+      "title": "Max Permissible Mass Kg"
+    },
+    "curb_mass_kg": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Масса в снаряжённом состоянии, кг",
+      "title": "Curb Mass Kg"
+    },
+    "passport_number": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Номер паспорта ТС",
+      "title": "Passport Number"
+    },
+    "make_model": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Описание техники",
+      "title": "Make Model"
+    },
+    "engine_make_type": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Марка, тип двигателя — исходный реквизит",
+      "title": "Engine Make Type"
+    }
+  },
+  "title": "PTSMask",
+  "type": "object"
+}

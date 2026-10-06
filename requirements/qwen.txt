@@ -1,5 +1,7 @@
-# Install in a separate Qwen environment; choose a torch build for your CUDA.
-torch
-transformers
-accelerate
-Pillow
+# Existing Qwen runtime uses this recorded Transformers source commit.
+# Install torch from the CUDA index matching your machine, separately if needed.
+torch==2.11.0
+transformers @ git+https://github.com/huggingface/transformers.git@2112ec4e74fdb1225f78e676d4a8b6d28a00378d
+accelerate==1.15.0
+Pillow==12.3.0
+qwen-vl-utils==0.0.14

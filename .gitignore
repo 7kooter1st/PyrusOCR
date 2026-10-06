@@ -31,3 +31,7 @@ dist/
 *.log
 .vscode/
 .idea/
+
+.tmp/
+config.local.json
+evaluation_data/

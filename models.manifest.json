@@ -1,0 +1,22 @@
+{
+  "qwen": {
+    "repository": "Qwen/Qwen3-VL-8B-Instruct",
+    "source": "https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct",
+    "directory": "models/Qwen3-VL-8B-Instruct"
+  },
+  "deepseek": {
+    "repository": "deepseek-ai/DeepSeek-OCR-2",
+    "source": "https://huggingface.co/deepseek-ai/DeepSeek-OCR-2",
+    "directory": "models/DeepSeek-OCR-2"
+  },
+  "paddle": {
+    "repository": "PaddlePaddle/PaddleOCR-VL-1.6",
+    "source": "https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.6",
+    "directory": "models/PaddleOCR-VL-1.6",
+    "note": "PaddleOCRVL may also download supporting pipeline models into its own cache."
+  },
+  "lmstudio": {
+    "download_script": "download_lmstudio_models.cmd",
+    "models": ["google/gemma-4-26b-a4b@q8_0", "qwen/qwen3.8-27b@q8_0"]
+  }
+}
