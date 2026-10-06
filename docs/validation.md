@@ -1,6 +1,6 @@
 # Local validation status
 
-- 68 unit/API tests passed on Python 3.12 in the isolated .venv.
+- 71 unit/API tests passed on Python 3.12 in the isolated .venv.
 - Actual Uvicorn HTTP smoke checked health, masks, OpenAPI and invalid image rejection.
 - No real document recognition/accuracy benchmark was performed.
 - LM Studio HTTP port 1234 was not listening during validation.

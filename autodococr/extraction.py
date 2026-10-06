@@ -45,6 +45,15 @@ def label_key(value):
     return re.sub(r"\s+", " ", re.sub(r"[^\w/]+", " ", value)).strip()
 
 LOOKUP = {label_key(alias): field for field, aliases in ALIASES.items() for alias in aliases}
+LOOKUP.update({
+    label_key("идентификационный номер VIN/PIN"): "vin_pin",
+    label_key("марка, модель ТС"): "make_model",
+    label_key("технически допустимая масса кг"): "max_permissible_mass_kg",
+    label_key("мощность двигателя кВт"): "engine_power_kw",
+    **{label_key(label): "_power" for label in (
+        "мощность", "мощность двигателя", "максимальная мощность", "мощность кВт/л.с.")},
+    **{label_key(label): "_usage" for label in ("пробег/моточасы", "пробег моточасы")},
+})
 
 class TableText(HTMLParser):
     def __init__(self):
@@ -68,6 +77,25 @@ def extract(result: OCRResult, doc_type: str) -> Extraction:
     vehicle, document = {}, {}
     mapping = DOCUMENT_FIELDS.get(doc_type, {})
     def add(key, raw):
+        if key in {"_power", "_usage"}:
+            if not raw:
+                return
+            patterns = {
+                "_power": [("engine_power_kw", r"квт|kw"), ("engine_power_hp", r"л\.?\s*с\.?|hp")],
+                "_usage": [("mileage_km", r"км|km"), ("operating_hours", r"моточас(?:ы|ов)?|мото[ -]?ч")],
+            }[key]
+            matches = []
+            for target, unit in patterns:
+                for match in re.finditer(r"(\d+(?:[.,]\d+)?)\s*(?:" + unit + r")", raw, re.I):
+                    matches.append((target, match.group(0), match.span()))
+            # Only accept a fully explained expression; do not take the tail of a number.
+            remainder = raw
+            for _, _, (start, end) in sorted(matches, key=lambda item: item[2][0], reverse=True):
+                remainder = remainder[:start] + " " + remainder[end:]
+            if matches and not re.sub(r"[\s()/,;]+", "", remainder):
+                for target, value, _ in matches:
+                    add(target, value)
+            return
         if key == "passport_number" and doc_type == "sts":
             key = "vehicle_passport_number"
         if raw is None or not raw.strip():

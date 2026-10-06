@@ -36,3 +36,17 @@ def test_sts_passport_number_alias():
 
 def test_unknown_document():
     assert classify(OCRResult(text="Чек магазина")) == "unknown"
+
+def test_power_units_inside_combined_label():
+    result = extract(OCRResult(text="Мощность двигателя: 110 кВт (150 л.с.)"), "pts")
+    assert result.vehicle["engine_power_kw"] == ["110 кВт"]
+    assert result.vehicle["engine_power_hp"] == ["150 л.с."]
+
+def test_combined_usage_label_with_explicit_unit():
+    result = extract(OCRResult(text="Пробег/моточасы: 120000 км"), "sts")
+    assert result.vehicle["mileage_km"] == ["120000 км"]
+    assert "operating_hours" not in result.vehicle
+
+def test_unlabelled_power_unit_is_not_guessed():
+    result = extract(OCRResult(text="Мощность двигателя: 150"), "pts")
+    assert "engine_power_kw" not in result.vehicle and "engine_power_hp" not in result.vehicle
