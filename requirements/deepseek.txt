@@ -1,0 +1,7 @@
+# Preserve the working DeepSeek environment until its versions are verified.
+torch
+transformers
+accelerate
+Pillow
+einops
+addict

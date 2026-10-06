@@ -1,0 +1,3 @@
+# Install separately; GPU Paddle runtime depends on CUDA/platform.
+paddleocr
+paddlepaddle-gpu

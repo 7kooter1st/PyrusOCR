@@ -1,0 +1,33 @@
+# Downloadable models and model caches
+models/
+*.gguf
+*.safetensors
+*.pt
+*.pth
+*.onnx
+*.bin
+.cache/
+# Isolated Python environments
+*_env/
+.venv/
+venv/
+# Private input documents and generated recognition results
+images/
+*_output/
+uploads/
+# Python and test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+# Local configuration and logs
+.env
+.env.*
+!.env.example
+*.log
+.vscode/
+.idea/
