@@ -35,3 +35,7 @@ dist/
 .tmp/
 config.local.json
 evaluation_data/
+
+ocr_dataset_20/
+ocr_dataset_20.zip
+benchmark_output/
