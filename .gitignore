@@ -34,7 +34,23 @@ dist/
 
 .tmp/
 config.local.json
+config.*.local.json
 evaluation_data/
+
+# Local credentials and operating-system artifacts
+.ssh/
+id_ed25519
+id_rsa
+*.pem
+*.key
+.DS_Store
+Thumbs.db
+Desktop.ini
+.ruff_cache/
+.mypy_cache/
+.tox/
+.nox/
+coverage.xml
 
 ocr_dataset_20/
 ocr_dataset_20.zip
