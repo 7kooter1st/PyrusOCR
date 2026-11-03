@@ -1,0 +1,1416 @@
+{
+  "task": {
+    "id": 42,
+    "form_id": 1538150,
+    "fields": [
+      {
+        "id": 404,
+        "type": "text",
+        "name": "ПТС: Тип двигателя",
+        "value": null
+      },
+      {
+        "id": 403,
+        "type": "text",
+        "name": "ПТС: Одобрение типа ТС №",
+        "value": null
+      },
+      {
+        "id": 402,
+        "type": "text",
+        "name": "ПТС: Документ на право собственности",
+        "value": null
+      },
+      {
+        "id": 401,
+        "type": "date",
+        "name": "ПТС: Дата продажи (передачи)",
+        "value": null
+      },
+      {
+        "id": 399,
+        "type": "text",
+        "name": "ПТС: Регистрационный знак",
+        "value": null
+      },
+      {
+        "id": 398,
+        "type": "text",
+        "name": "ПТС: Номер свидетельства о регистрации ТС",
+        "value": null
+      },
+      {
+        "id": 397,
+        "type": "text",
+        "name": "ПТС: Серия свидетельства о регистрации ТС",
+        "value": null
+      },
+      {
+        "id": 396,
+        "type": "date",
+        "name": "ПТС: Дата регистрации",
+        "value": null
+      },
+      {
+        "id": 395,
+        "type": "text",
+        "name": "ПТС: Адрес собственника ТС",
+        "value": null
+      },
+      {
+        "id": 393,
+        "type": "text",
+        "name": "ПТС: Адрес организации, выдавшей паспорт",
+        "value": null
+      },
+      {
+        "id": 391,
+        "type": "date",
+        "name": "ПТС: Дата одобрения типа ТС",
+        "value": null
+      },
+      {
+        "id": 289,
+        "type": "title",
+        "name": "ПТС/ЭПТС",
+        "value": {
+          "fields": [
+            {
+              "id": 321,
+              "type": "text",
+              "name": "Номер ПТС/ЭПТС",
+              "value": null
+            },
+            {
+              "id": 314,
+              "type": "text",
+              "name": "ИДЕНТИФИКАЦИОННЫЙ НОМЕР (VIN) / ЗАВОДСКОЙ НОМЕР МАШИНЫ (РАМЫ)",
+              "value": null
+            },
+            {
+              "id": 315,
+              "type": "text",
+              "name": "ШАССИ (РАМА) №",
+              "value": null
+            },
+            {
+              "id": 316,
+              "type": "text",
+              "name": "МАРКА",
+              "value": null
+            },
+            {
+              "id": 388,
+              "type": "text",
+              "name": "МОДЕЛЬ ТС",
+              "value": null
+            },
+            {
+              "id": 290,
+              "type": "text",
+              "name": "Наименование (ТИП ТС)",
+              "value": null
+            },
+            {
+              "id": 318,
+              "type": "text",
+              "name": "КУЗОВ (КАБИНА, ПРИЦЕП) №:",
+              "value": null
+            },
+            {
+              "id": 319,
+              "type": "text",
+              "name": "ГОД ИЗГОТОВЛЕНИЯ ТС",
+              "value": null
+            },
+            {
+              "id": 292,
+              "type": "text",
+              "name": "Категория ТС(Док.)",
+              "value": null
+            },
+            {
+              "id": 320,
+              "type": "text",
+              "name": "Максимальная масса",
+              "value": null
+            },
+            {
+              "id": 322,
+              "type": "text",
+              "name": "ПТС: Экологический класс",
+              "value": null
+            },
+            {
+              "id": 323,
+              "type": "text",
+              "name": "ПТС: Номер таможенной декларации",
+              "value": null
+            },
+            {
+              "id": 324,
+              "type": "date",
+              "name": "ПТС: Дата формирования выписки",
+              "value": null
+            },
+            {
+              "id": 327,
+              "type": "text",
+              "name": "ПТС: Двигатель",
+              "value": null
+            },
+            {
+              "id": 325,
+              "type": "text",
+              "name": "ПТС: Наименование транспортного средства",
+              "value": null
+            },
+            {
+              "id": 326,
+              "type": "text",
+              "name": "ПТС: Цвет кузова",
+              "value": null
+            },
+            {
+              "id": 328,
+              "type": "text",
+              "name": "ПТС: Рабочий объем двигателя",
+              "value": null
+            },
+            {
+              "id": 331,
+              "type": "text",
+              "name": "ПТС: Масса транспортного средства",
+              "value": null
+            },
+            {
+              "id": 332,
+              "type": "text",
+              "name": "ПТС: Изготовитель",
+              "value": null
+            },
+            {
+              "id": 333,
+              "type": "text",
+              "name": "ПТС: Модификация",
+              "value": null
+            },
+            {
+              "id": 334,
+              "type": "text",
+              "name": "ПТС: Категория в соответствии с ТР ТС 018/2011",
+              "value": null
+            },
+            {
+              "id": 335,
+              "type": "text",
+              "name": "ПТС: Наименование организации (органа), оформившей электронный паспорт транспортного средства",
+              "value": null
+            },
+            {
+              "id": 336,
+              "type": "text",
+              "name": "ПТС: Оттенок цвета в соответствии со спецификацией организации-изготовителя ТС (шасси)",
+              "value": null
+            },
+            {
+              "id": 337,
+              "type": "text",
+              "name": "ПТС: Колесная формула/ведущие колеса",
+              "value": null
+            },
+            {
+              "id": 338,
+              "type": "text",
+              "name": "ПТС: Вид топлива",
+              "value": null
+            },
+            {
+              "id": 339,
+              "type": "text",
+              "name": "ПТС: Трансмиссия (тип)",
+              "value": null
+            },
+            {
+              "id": 340,
+              "type": "text",
+              "name": "ПТС: Документ, подтверждающий соответствие обязательным требованиям безопасности",
+              "value": null
+            },
+            {
+              "id": 341,
+              "type": "text",
+              "name": "ПТС: Сведения об идентификационном номере устройства вызова экстренных оперативных служб",
+              "value": null
+            },
+            {
+              "id": 342,
+              "type": "text",
+              "name": "ПТС: Адрес изготовителя",
+              "value": null
+            },
+            {
+              "id": 343,
+              "type": "text",
+              "name": "ПТС: Иная информация организации, оформившей электронный паспорт",
+              "value": null
+            },
+            {
+              "id": 344,
+              "type": "text",
+              "name": "ПТС: Номер паспорта базового ТС (шасси)",
+              "value": null
+            },
+            {
+              "id": 345,
+              "type": "text",
+              "name": "ПТС: Территория, где применяется статус «Действующий»",
+              "value": null
+            },
+            {
+              "id": 346,
+              "type": "text",
+              "name": "ПТС: Ограничения (обременения) за исключением таможенных ограничений",
+              "value": null
+            },
+            {
+              "id": 347,
+              "type": "text",
+              "name": "ПТС: Количество мест для сидения",
+              "value": null
+            },
+            {
+              "id": 348,
+              "type": "text",
+              "name": "ПТС: Пассажировместимость",
+              "value": null
+            },
+            {
+              "id": 349,
+              "type": "text",
+              "name": "ПТС: Таможенные ограничения",
+              "value": null
+            },
+            {
+              "id": 350,
+              "type": "text",
+              "name": "ПТС: Подтип (ЭПТС или ЭПСМ)",
+              "value": null
+            },
+            {
+              "id": 352,
+              "type": "text",
+              "name": "ПТС: Собственник",
+              "value": null
+            }
+          ]
+        }
+      },
+      {
+        "id": 387,
+        "type": "title",
+        "name": "ПСМ",
+        "value": {
+          "fields": [
+            {
+              "id": 385,
+              "type": "text",
+              "name": "ПСМ: Наименование (фио) владельца",
+              "value": null
+            },
+            {
+              "id": 384,
+              "type": "date",
+              "name": "ПСМ: Дата продажи (передачи)",
+              "value": null
+            },
+            {
+              "id": 383,
+              "type": "text",
+              "name": "ПСМ: Адрес нового владельца",
+              "value": null
+            },
+            {
+              "id": 382,
+              "type": "text",
+              "name": "ПСМ: Наименование (фио) нового владельца",
+              "value": null
+            },
+            {
+              "id": 381,
+              "type": "date",
+              "name": "ПСМ: Дата снятия с учета",
+              "value": null
+            },
+            {
+              "id": 380,
+              "type": "text",
+              "name": "ПСМ: Выдано государственной инспекцией гостехнадзора",
+              "value": null
+            },
+            {
+              "id": 379,
+              "type": "text",
+              "name": "ПСМ: Дата регистрации",
+              "value": null
+            },
+            {
+              "id": 378,
+              "type": "text",
+              "name": "ПСМ: Регистрационный знак",
+              "value": null
+            },
+            {
+              "id": 377,
+              "type": "text",
+              "name": "ПСМ: Номер свидетельства о регистрации",
+              "value": null
+            },
+            {
+              "id": 375,
+              "type": "text",
+              "name": "ПСМ: Адрес собственника",
+              "value": null
+            },
+            {
+              "id": 376,
+              "type": "text",
+              "name": "ПСМ: Серия свидетельства о регистрации",
+              "value": null
+            },
+            {
+              "id": 374,
+              "type": "text",
+              "name": "ПСМ: Наименование собственника",
+              "value": null
+            },
+            {
+              "id": 386,
+              "type": "text",
+              "name": "ПСМ: Адрес владельца",
+              "value": null
+            },
+            {
+              "id": 373,
+              "type": "text",
+              "name": "ПСМ: Габаритные размеры, мм",
+              "value": null
+            },
+            {
+              "id": 372,
+              "type": "text",
+              "name": "ПСМ: Максимальная конструктивная скорость, км/ч",
+              "value": null
+            },
+            {
+              "id": 371,
+              "type": "text",
+              "name": "ПСМ: Конструкционная масса",
+              "value": null
+            },
+            {
+              "id": 370,
+              "type": "text",
+              "name": "ПСМ: Мощность двигателя, кВт (л. с.)",
+              "value": null
+            },
+            {
+              "id": 369,
+              "type": "text",
+              "name": "ПСМ: Вид движителя",
+              "value": null
+            },
+            {
+              "id": 368,
+              "type": "text",
+              "name": "ПСМ: Цвет машины",
+              "value": null
+            },
+            {
+              "id": 367,
+              "type": "text",
+              "name": "ПСМ: Основной ведущий мост (мосты) №",
+              "value": null
+            },
+            {
+              "id": 366,
+              "type": "text",
+              "name": "ПСМ: Коробка передач №",
+              "value": null
+            },
+            {
+              "id": 365,
+              "type": "text",
+              "name": "ПСМ: Двигатель №",
+              "value": null
+            },
+            {
+              "id": 364,
+              "type": "text",
+              "name": "ПСМ: Заводской № машины (рамы)",
+              "value": null
+            },
+            {
+              "id": 363,
+              "type": "text",
+              "name": "ПСМ: Год выпуска",
+              "value": null
+            },
+            {
+              "id": 362,
+              "type": "date",
+              "name": "ПСМ: Дата акта гостехосмотра",
+              "value": null
+            },
+            {
+              "id": 361,
+              "type": "text",
+              "name": "ПСМ: Номер акта гостехосмотра",
+              "value": null
+            },
+            {
+              "id": 360,
+              "type": "text",
+              "name": "ПСМ: Кем выдан",
+              "value": null
+            },
+            {
+              "id": 359,
+              "type": "date",
+              "name": "ПСМ: Дата сертификата соответствия",
+              "value": null
+            },
+            {
+              "id": 358,
+              "type": "text",
+              "name": "ПСМ: Номер сертификата соответствия",
+              "value": null
+            },
+            {
+              "id": 357,
+              "type": "text",
+              "name": "ПСМ: Адрес предприятия-изготовителя",
+              "value": null
+            },
+            {
+              "id": 356,
+              "type": "text",
+              "name": "ПСМ: Предприятие-изготовитель",
+              "value": null
+            },
+            {
+              "id": 355,
+              "type": "text",
+              "name": "ПСМ: Наименование и марка машины",
+              "value": null
+            },
+            {
+              "id": 354,
+              "type": "date",
+              "name": "ПСМ: Дата выдачи",
+              "value": null
+            },
+            {
+              "id": 353,
+              "type": "text",
+              "name": "ПСМ: Номер документа",
+              "value": null
+            }
+          ]
+        }
+      },
+      {
+        "id": 283,
+        "type": "title",
+        "name": "Паспорт",
+        "value": {
+          "fields": [
+            {
+              "id": 284,
+              "type": "text",
+              "name": "Фамилия",
+              "value": null
+            },
+            {
+              "id": 307,
+              "type": "text",
+              "name": "Имя",
+              "value": null
+            },
+            {
+              "id": 308,
+              "type": "text",
+              "name": "Отчество",
+              "value": null
+            },
+            {
+              "id": 309,
+              "type": "text",
+              "name": "Пол",
+              "value": null
+            },
+            {
+              "id": 310,
+              "type": "date",
+              "name": "Дата рождения",
+              "value": null
+            },
+            {
+              "id": 311,
+              "type": "text",
+              "name": "Место рождения",
+              "value": null
+            },
+            {
+              "id": 285,
+              "type": "text",
+              "name": "Серия",
+              "value": null
+            },
+            {
+              "id": 286,
+              "type": "text",
+              "name": "Номер",
+              "value": null
+            },
+            {
+              "id": 287,
+              "type": "text",
+              "name": "Кем выдан",
+              "value": null
+            },
+            {
+              "id": 312,
+              "type": "date",
+              "name": "Дата выдачи",
+              "value": null
+            },
+            {
+              "id": 313,
+              "type": "text",
+              "name": "Код подразделения",
+              "value": null
+            },
+            {
+              "id": 288,
+              "type": "text",
+              "name": "Адрес регистрации",
+              "value": null
+            }
+          ]
+        }
+      },
+      {
+        "id": 400,
+        "type": "text",
+        "name": "ПТС: Наименование (ф. и. о.) собственника",
+        "value": null
+      }
+    ]
+  },
+  "form": {
+    "id": 1538150,
+    "fields": [
+      {
+        "id": 404,
+        "name": "ПТС: Тип двигателя",
+        "type": "text",
+        "info": {
+          "code": "VehiclePassportEngineType"
+        }
+      },
+      {
+        "id": 403,
+        "name": "ПТС: Одобрение типа ТС №",
+        "type": "text",
+        "info": {
+          "code": "VehiclePassportTypeApprovalNumber"
+        }
+      },
+      {
+        "id": 402,
+        "name": "ПТС: Документ на право собственности",
+        "type": "text",
+        "info": {
+          "code": "VehiclePassportOwnershipDocument"
+        }
+      },
+      {
+        "id": 401,
+        "name": "ПТС: Дата продажи (передачи)",
+        "type": "date",
+        "info": {
+          "code": "VehiclePassportDateOfSale"
+        }
+      },
+      {
+        "id": 399,
+        "name": "ПТС: Регистрационный знак",
+        "type": "text",
+        "info": {
+          "code": "VehiclePassportRegistrationPlate"
+        }
+      },
+      {
+        "id": 398,
+        "name": "ПТС: Номер свидетельства о регистрации ТС",
+        "type": "text",
+        "info": {
+          "code": "VehiclePassportCertificateNumber"
+        }
+      },
+      {
+        "id": 397,
+        "name": "ПТС: Серия свидетельства о регистрации ТС",
+        "type": "text",
+        "info": {
+          "code": "VehiclePassportCertificateSeries"
+        }
+      },
+      {
+        "id": 396,
+        "name": "ПТС: Дата регистрации",
+        "type": "date",
+        "info": {
+          "code": "VehiclePassportRegistrationDate"
+        }
+      },
+      {
+        "id": 395,
+        "name": "ПТС: Адрес собственника ТС",
+        "type": "text",
+        "info": {
+          "code": "VehiclePassportOwnerAddress"
+        }
+      },
+      {
+        "id": 393,
+        "name": "ПТС: Адрес организации, выдавшей паспорт",
+        "type": "text",
+        "info": {
+          "code": "VehiclePassportIssuerAddress"
+        }
+      },
+      {
+        "id": 391,
+        "name": "ПТС: Дата одобрения типа ТС",
+        "type": "date",
+        "info": {
+          "code": "VehiclePassportTypeApprovalDate"
+        }
+      },
+      {
+        "id": 289,
+        "name": "ПТС/ЭПТС",
+        "type": "title",
+        "info": {
+          "fields": [
+            {
+              "id": 321,
+              "name": "Номер ПТС/ЭПТС",
+              "type": "text",
+              "info": {}
+            },
+            {
+              "id": 314,
+              "name": "ИДЕНТИФИКАЦИОННЫЙ НОМЕР (VIN) / ЗАВОДСКОЙ НОМЕР МАШИНЫ (РАМЫ)",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportVIN"
+              }
+            },
+            {
+              "id": 315,
+              "name": "ШАССИ (РАМА) №",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportChassisNumber"
+              }
+            },
+            {
+              "id": 316,
+              "name": "МАРКА",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportMark"
+              }
+            },
+            {
+              "id": 388,
+              "name": "МОДЕЛЬ ТС",
+              "type": "text",
+              "info": {}
+            },
+            {
+              "id": 290,
+              "name": "Наименование (ТИП ТС)",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportModel"
+              }
+            },
+            {
+              "id": 318,
+              "name": "КУЗОВ (КАБИНА, ПРИЦЕП) №:",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportBodyworkNumber"
+              }
+            },
+            {
+              "id": 319,
+              "name": "ГОД ИЗГОТОВЛЕНИЯ ТС",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportManufactureYear"
+              }
+            },
+            {
+              "id": 292,
+              "name": "Категория ТС(Док.)",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportCategory"
+              }
+            },
+            {
+              "id": 320,
+              "name": "Максимальная масса",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportMaximumWeight"
+              }
+            },
+            {
+              "id": 322,
+              "name": "ПТС: Экологический класс",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportEnvironmentalClass"
+              }
+            },
+            {
+              "id": 323,
+              "name": "ПТС: Номер таможенной декларации",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportDeclarationNumber"
+              }
+            },
+            {
+              "id": 324,
+              "name": "ПТС: Дата формирования выписки",
+              "type": "date",
+              "info": {
+                "code": "VehiclePassportFormationDate"
+              }
+            },
+            {
+              "id": 327,
+              "name": "ПТС: Двигатель",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportEngine"
+              }
+            },
+            {
+              "id": 325,
+              "name": "ПТС: Наименование транспортного средства",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportName"
+              }
+            },
+            {
+              "id": 326,
+              "name": "ПТС: Цвет кузова",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportColor"
+              }
+            },
+            {
+              "id": 328,
+              "name": "ПТС: Рабочий объем двигателя",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportCylindersVolume"
+              }
+            },
+            {
+              "id": 331,
+              "name": "ПТС: Масса транспортного средства",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportWeight"
+              }
+            },
+            {
+              "id": 332,
+              "name": "ПТС: Изготовитель",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportManufacturer"
+              }
+            },
+            {
+              "id": 333,
+              "name": "ПТС: Модификация",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportModification"
+              }
+            },
+            {
+              "id": 334,
+              "name": "ПТС: Категория в соответствии с ТР ТС 018/2011",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportCategoryTRTS"
+              }
+            },
+            {
+              "id": 335,
+              "name": "ПТС: Наименование организации (органа), оформившей электронный паспорт транспортного средства",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportOrganizationName"
+              }
+            },
+            {
+              "id": 336,
+              "name": "ПТС: Оттенок цвета в соответствии со спецификацией организации-изготовителя ТС (шасси)",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportColorBySpecification"
+              }
+            },
+            {
+              "id": 337,
+              "name": "ПТС: Колесная формула/ведущие колеса",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportChassisConfiguration"
+              }
+            },
+            {
+              "id": 338,
+              "name": "ПТС: Вид топлива",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportFuelType"
+              }
+            },
+            {
+              "id": 339,
+              "name": "ПТС: Трансмиссия (тип)",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportTransmission"
+              }
+            },
+            {
+              "id": 340,
+              "name": "ПТС: Документ, подтверждающий соответствие обязательным требованиям безопасности",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportConfrimingDocument"
+              }
+            },
+            {
+              "id": 341,
+              "name": "ПТС: Сведения об идентификационном номере устройства вызова экстренных оперативных служб",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportEmergencyCallDevice"
+              }
+            },
+            {
+              "id": 342,
+              "name": "ПТС: Адрес изготовителя",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportManufacturerAddress"
+              }
+            },
+            {
+              "id": 343,
+              "name": "ПТС: Иная информация организации, оформившей электронный паспорт",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportOrganizationInfo"
+              }
+            },
+            {
+              "id": 344,
+              "name": "ПТС: Номер паспорта базового ТС (шасси)",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportChassisPassportNumber"
+              }
+            },
+            {
+              "id": 345,
+              "name": "ПТС: Территория, где применяется статус «Действующий»",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportTerritory"
+              }
+            },
+            {
+              "id": 346,
+              "name": "ПТС: Ограничения (обременения) за исключением таможенных ограничений",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportOtherRestrictions"
+              }
+            },
+            {
+              "id": 347,
+              "name": "ПТС: Количество мест для сидения",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportSeatsQty"
+              }
+            },
+            {
+              "id": 348,
+              "name": "ПТС: Пассажировместимость",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportPassengerCapacity"
+              }
+            },
+            {
+              "id": 349,
+              "name": "ПТС: Таможенные ограничения",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportCustomsRestrictions"
+              }
+            },
+            {
+              "id": 350,
+              "name": "ПТС: Подтип (ЭПТС или ЭПСМ)",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportSubType"
+              }
+            },
+            {
+              "id": 352,
+              "name": "ПТС: Собственник",
+              "type": "text",
+              "info": {
+                "code": "VehiclePassportOwner"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": 387,
+        "name": "ПСМ",
+        "type": "title",
+        "info": {
+          "fields": [
+            {
+              "id": 385,
+              "name": "ПСМ: Наименование (фио) владельца",
+              "type": "text",
+              "info": {
+                "code": "PsmOldOwnerName"
+              }
+            },
+            {
+              "id": 384,
+              "name": "ПСМ: Дата продажи (передачи)",
+              "type": "date",
+              "info": {
+                "code": "PsmDateOfSale"
+              }
+            },
+            {
+              "id": 383,
+              "name": "ПСМ: Адрес нового владельца",
+              "type": "text",
+              "info": {
+                "code": "PsmNewOwnerAddress"
+              }
+            },
+            {
+              "id": 382,
+              "name": "ПСМ: Наименование (фио) нового владельца",
+              "type": "text",
+              "info": {
+                "code": "PsmNewOwnerName"
+              }
+            },
+            {
+              "id": 381,
+              "name": "ПСМ: Дата снятия с учета",
+              "type": "date",
+              "info": {
+                "code": "PsmDeRegistrationDate"
+              }
+            },
+            {
+              "id": 380,
+              "name": "ПСМ: Выдано государственной инспекцией гостехнадзора",
+              "type": "text",
+              "info": {
+                "code": "PsmIssuer"
+              }
+            },
+            {
+              "id": 379,
+              "name": "ПСМ: Дата регистрации",
+              "type": "text",
+              "info": {
+                "code": "PsmRegistrationDate"
+              }
+            },
+            {
+              "id": 378,
+              "name": "ПСМ: Регистрационный знак",
+              "type": "text",
+              "info": {
+                "code": "PsmRegistrationPlate"
+              }
+            },
+            {
+              "id": 377,
+              "name": "ПСМ: Номер свидетельства о регистрации",
+              "type": "text",
+              "info": {
+                "code": "PsmCertificateNumber"
+              }
+            },
+            {
+              "id": 375,
+              "name": "ПСМ: Адрес собственника",
+              "type": "text",
+              "info": {
+                "code": "PsmOwnerAddress"
+              }
+            },
+            {
+              "id": 376,
+              "name": "ПСМ: Серия свидетельства о регистрации",
+              "type": "text",
+              "info": {
+                "code": "PsmCertificateSeries"
+              }
+            },
+            {
+              "id": 374,
+              "name": "ПСМ: Наименование собственника",
+              "type": "text",
+              "info": {
+                "code": "PsmOwnerName"
+              }
+            },
+            {
+              "id": 386,
+              "name": "ПСМ: Адрес владельца",
+              "type": "text",
+              "info": {
+                "code": "PsmOldOwnerAddress"
+              }
+            },
+            {
+              "id": 373,
+              "name": "ПСМ: Габаритные размеры, мм",
+              "type": "text",
+              "info": {
+                "code": "PsmSize"
+              }
+            },
+            {
+              "id": 372,
+              "name": "ПСМ: Максимальная конструктивная скорость, км/ч",
+              "type": "text",
+              "info": {
+                "code": "PsmMaximalSpeed"
+              }
+            },
+            {
+              "id": 371,
+              "name": "ПСМ: Конструкционная масса",
+              "type": "text",
+              "info": {
+                "code": "PsmCurbWeight"
+              }
+            },
+            {
+              "id": 370,
+              "name": "ПСМ: Мощность двигателя, кВт (л. с.)",
+              "type": "text",
+              "info": {
+                "code": "PsmMaximalPower"
+              }
+            },
+            {
+              "id": 369,
+              "name": "ПСМ: Вид движителя",
+              "type": "text",
+              "info": {
+                "code": "PsmPropulsionType"
+              }
+            },
+            {
+              "id": 368,
+              "name": "ПСМ: Цвет машины",
+              "type": "text",
+              "info": {
+                "code": "PsmColor"
+              }
+            },
+            {
+              "id": 367,
+              "name": "ПСМ: Основной ведущий мост (мосты) №",
+              "type": "text",
+              "info": {
+                "code": "PsmMainDrivingAxles"
+              }
+            },
+            {
+              "id": 366,
+              "name": "ПСМ: Коробка передач №",
+              "type": "text",
+              "info": {
+                "code": "PsmGearboxNumber"
+              }
+            },
+            {
+              "id": 365,
+              "name": "ПСМ: Двигатель №",
+              "type": "text",
+              "info": {
+                "code": "PsmEngineNumber"
+              }
+            },
+            {
+              "id": 364,
+              "name": "ПСМ: Заводской № машины (рамы)",
+              "type": "text",
+              "info": {
+                "code": "PsmChassisNumber"
+              }
+            },
+            {
+              "id": 363,
+              "name": "ПСМ: Год выпуска",
+              "type": "text",
+              "info": {
+                "code": "PsmManufactureYear"
+              }
+            },
+            {
+              "id": 362,
+              "name": "ПСМ: Дата акта гостехосмотра",
+              "type": "date",
+              "info": {
+                "code": "PsmActDate"
+              }
+            },
+            {
+              "id": 361,
+              "name": "ПСМ: Номер акта гостехосмотра",
+              "type": "text",
+              "info": {
+                "code": "PsmActNum"
+              }
+            },
+            {
+              "id": 360,
+              "name": "ПСМ: Кем выдан",
+              "type": "text",
+              "info": {
+                "code": "PsmCertificateOfConformityIssuer"
+              }
+            },
+            {
+              "id": 359,
+              "name": "ПСМ: Дата сертификата соответствия",
+              "type": "date",
+              "info": {
+                "code": "PsmCertificateOfConformityDate"
+              }
+            },
+            {
+              "id": 358,
+              "name": "ПСМ: Номер сертификата соответствия",
+              "type": "text",
+              "info": {
+                "code": "PsmCertificateOfConformityNumber"
+              }
+            },
+            {
+              "id": 357,
+              "name": "ПСМ: Адрес предприятия-изготовителя",
+              "type": "text",
+              "info": {
+                "code": "PsmManufacturerAddress"
+              }
+            },
+            {
+              "id": 356,
+              "name": "ПСМ: Предприятие-изготовитель",
+              "type": "text",
+              "info": {
+                "code": "PsmManufacturerName"
+              }
+            },
+            {
+              "id": 355,
+              "name": "ПСМ: Наименование и марка машины",
+              "type": "text",
+              "info": {
+                "code": "PsmVehicleName"
+              }
+            },
+            {
+              "id": 354,
+              "name": "ПСМ: Дата выдачи",
+              "type": "date",
+              "info": {
+                "code": "PsmDocDate"
+              }
+            },
+            {
+              "id": 353,
+              "name": "ПСМ: Номер документа",
+              "type": "text",
+              "info": {
+                "code": "PsmDocNum"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": 283,
+        "name": "Паспорт",
+        "type": "title",
+        "info": {
+          "fields": [
+            {
+              "id": 284,
+              "name": "Фамилия",
+              "type": "text",
+              "info": {
+                "code": "LastName"
+              }
+            },
+            {
+              "id": 307,
+              "name": "Имя",
+              "type": "text",
+              "info": {
+                "code": "FirstName"
+              }
+            },
+            {
+              "id": 308,
+              "name": "Отчество",
+              "type": "text",
+              "info": {
+                "code": "MiddleName"
+              }
+            },
+            {
+              "id": 309,
+              "name": "Пол",
+              "type": "text",
+              "info": {
+                "code": "Sex"
+              }
+            },
+            {
+              "id": 310,
+              "name": "Дата рождения",
+              "type": "date",
+              "info": {
+                "code": "BirthDate"
+              }
+            },
+            {
+              "id": 311,
+              "name": "Место рождения",
+              "type": "text",
+              "info": {
+                "code": "BirthPlace"
+              }
+            },
+            {
+              "id": 285,
+              "name": "Серия",
+              "type": "text",
+              "info": {
+                "code": "Series"
+              }
+            },
+            {
+              "id": 286,
+              "name": "Номер",
+              "type": "text",
+              "info": {
+                "code": "DocumentNumber"
+              }
+            },
+            {
+              "id": 287,
+              "name": "Кем выдан",
+              "type": "text",
+              "info": {
+                "code": "GivenBy"
+              }
+            },
+            {
+              "id": 312,
+              "name": "Дата выдачи",
+              "type": "date",
+              "info": {
+                "code": "GivenDate"
+              }
+            },
+            {
+              "id": 313,
+              "name": "Код подразделения",
+              "type": "text",
+              "info": {
+                "code": "SubdivisionCode"
+              }
+            },
+            {
+              "id": 288,
+              "name": "Адрес регистрации",
+              "type": "text",
+              "info": {}
+            }
+          ]
+        }
+      },
+      {
+        "id": 400,
+        "name": "ПТС: Наименование (ф. и. о.) собственника",
+        "type": "text",
+        "info": {
+          "code": "VehiclePassportOwnerName"
+        }
+      }
+    ]
+  },
+  "documents": [
+    {
+      "document_type": "sts",
+      "fields": {
+        "registration_number": "TEST001",
+        "certificate_series": "0001",
+        "certificate_number": "000001",
+        "vin_pin": "TEST1234567890123"
+      }
+    }
+  ]
+}

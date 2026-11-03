@@ -24,7 +24,7 @@ def normalize(field, raw):
         return None, FieldState.unreadable, "explicit_unreadable"
     if lowered in {"null", "unknown", "неизвестно", "n/a"} or not raw:
         return None, FieldState.unknown, "unknown_value"
-    if field == "electronic_passport_issue_date":
+    if field == "electronic_passport_issue_date" or field.endswith('_date'):
         for fmt in ("%Y-%m-%d", "%d.%m.%Y"):
             try:
                 return datetime.strptime(raw, fmt).date().isoformat(), FieldState.extracted, None
@@ -32,6 +32,12 @@ def normalize(field, raw):
                 pass
         return None, FieldState.invalid, "invalid_date"
     kind = FIELDS[field][0] if field in FIELDS else str
+    if field == 'series' and not re.fullmatch(r'\d{2}\s?\d{2}', raw):
+        return None, FieldState.invalid, 'invalid_passport_series'
+    if field == 'number' and not re.fullmatch(r'\d{6}', raw):
+        return None, FieldState.invalid, 'invalid_passport_number'
+    if field == 'subdivision_code' and not re.fullmatch(r'\d{3}-\d{3}', raw):
+        return None, FieldState.invalid, 'invalid_subdivision_code'
     if kind in {float, int}:
         clean = raw.replace("\u00a0", " ").strip()
         if field in UNITS:

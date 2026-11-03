@@ -1,0 +1,449 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "manufacture_year": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Год изготовления / выпуска",
+      "title": "Manufacture Year"
+    },
+    "engine_number": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Номер двигателя",
+      "title": "Engine Number"
+    },
+    "body_color": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Цвет",
+      "title": "Body Color"
+    },
+    "curb_mass_kg": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Масса в снаряжённом состоянии, кг",
+      "title": "Curb Mass Kg"
+    },
+    "registration_number": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Государственный регистрационный номер",
+      "title": "Registration Number"
+    },
+    "passport_number": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Номер документа",
+      "title": "Passport Number"
+    },
+    "issue_date": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Дата выдачи",
+      "title": "Issue Date"
+    },
+    "make_model": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Наименование и марка машины",
+      "title": "Make Model"
+    },
+    "manufacturer": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Предприятие-изготовитель",
+      "title": "Manufacturer"
+    },
+    "manufacturer_address": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Адрес предприятия-изготовителя",
+      "title": "Manufacturer Address"
+    },
+    "conformity_number": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Номер сертификата соответствия",
+      "title": "Conformity Number"
+    },
+    "conformity_date": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Дата сертификата соответствия",
+      "title": "Conformity Date"
+    },
+    "conformity_issuer": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Кем выдан сертификат соответствия",
+      "title": "Conformity Issuer"
+    },
+    "inspection_number": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Номер акта гостехосмотра",
+      "title": "Inspection Number"
+    },
+    "inspection_date": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Дата акта гостехосмотра",
+      "title": "Inspection Date"
+    },
+    "machine_number": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Заводской № машины (рамы)",
+      "title": "Machine Number"
+    },
+    "gearbox_number": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Коробка передач №",
+      "title": "Gearbox Number"
+    },
+    "driving_axles_number": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Основной ведущий мост (мосты) №",
+      "title": "Driving Axles Number"
+    },
+    "propulsion_type": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Вид движителя",
+      "title": "Propulsion Type"
+    },
+    "power_full": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Мощность двигателя, кВт (л. с.)",
+      "title": "Power Full"
+    },
+    "maximum_speed": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Максимальная конструктивная скорость, км/ч",
+      "title": "Maximum Speed"
+    },
+    "dimensions": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Габаритные размеры, мм",
+      "title": "Dimensions"
+    },
+    "owner_name": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Наименование собственника",
+      "title": "Owner Name"
+    },
+    "owner_address": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Адрес собственника",
+      "title": "Owner Address"
+    },
+    "certificate_series": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Серия свидетельства о регистрации",
+      "title": "Certificate Series"
+    },
+    "certificate_number": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Номер свидетельства о регистрации",
+      "title": "Certificate Number"
+    },
+    "registration_date": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Дата регистрации",
+      "title": "Registration Date"
+    },
+    "registration_issuer": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Выдано государственной инспекцией гостехнадзора",
+      "title": "Registration Issuer"
+    },
+    "deregistration_date": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Дата снятия с учета",
+      "title": "Deregistration Date"
+    },
+    "new_owner_name": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Наименование (фио) нового владельца",
+      "title": "New Owner Name"
+    },
+    "new_owner_address": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Адрес нового владельца",
+      "title": "New Owner Address"
+    },
+    "sale_date": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Дата продажи (передачи)",
+      "title": "Sale Date"
+    },
+    "old_owner_name": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Наименование (фио) владельца",
+      "title": "Old Owner Name"
+    },
+    "old_owner_address": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Адрес владельца",
+      "title": "Old Owner Address"
+    }
+  },
+  "title": "PSMMask",
+  "type": "object"
+}

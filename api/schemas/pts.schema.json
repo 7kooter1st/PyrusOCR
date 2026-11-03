@@ -1,0 +1,501 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "vin_pin": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "VIN/PIN — идентификационный номер",
+      "title": "Vin Pin"
+    },
+    "vehicle_type": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Тип ТС",
+      "title": "Vehicle Type"
+    },
+    "category": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Категория без уточнения классификации",
+      "title": "Category"
+    },
+    "manufacture_year": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Год изготовления / выпуска",
+      "title": "Manufacture Year"
+    },
+    "engine_number": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Номер двигателя",
+      "title": "Engine Number"
+    },
+    "chassis_number": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Шасси / рама",
+      "title": "Chassis Number"
+    },
+    "body_number": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Кузов / кабина / прицеп",
+      "title": "Body Number"
+    },
+    "body_color": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Цвет",
+      "title": "Body Color"
+    },
+    "engine_power_kw": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Мощность, кВт",
+      "title": "Engine Power Kw"
+    },
+    "engine_power_hp": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Мощность, л. с.",
+      "title": "Engine Power Hp"
+    },
+    "engine_displacement_cm3": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Рабочий объём, см³",
+      "title": "Engine Displacement Cm3"
+    },
+    "environmental_class": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Экологический класс",
+      "title": "Environmental Class"
+    },
+    "max_permissible_mass_kg": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Технически допустимая максимальная масса, кг",
+      "title": "Max Permissible Mass Kg"
+    },
+    "curb_mass_kg": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Масса в снаряжённом состоянии, кг",
+      "title": "Curb Mass Kg"
+    },
+    "passport_number": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Номер паспорта ТС",
+      "title": "Passport Number"
+    },
+    "make_model": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Описание техники",
+      "title": "Make Model"
+    },
+    "engine_make_type": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Исходный реквизит документа",
+      "title": "Engine Make Type"
+    },
+    "make": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Марка",
+      "title": "Make"
+    },
+    "model": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Модель",
+      "title": "Model"
+    },
+    "engine_type": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Тип двигателя",
+      "title": "Engine Type"
+    },
+    "type_approval_number": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Одобрение типа ТС №",
+      "title": "Type Approval Number"
+    },
+    "registration_number": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Государственный регистрационный номер",
+      "title": "Registration Number"
+    },
+    "issue_date": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Дата выдачи",
+      "title": "Issue Date"
+    },
+    "issued_by": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Кем выдан",
+      "title": "Issued By"
+    },
+    "issuer_address": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Адрес организации, выдавшей паспорт",
+      "title": "Issuer Address"
+    },
+    "owner_name": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Наименование (ф. и. о.) собственника",
+      "title": "Owner Name"
+    },
+    "owner_address": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Адрес собственника ТС",
+      "title": "Owner Address"
+    },
+    "sale_date": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Дата продажи (передачи)",
+      "title": "Sale Date"
+    },
+    "registration_date": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Дата регистрации",
+      "title": "Registration Date"
+    },
+    "certificate_series": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Серия свидетельства о регистрации ТС",
+      "title": "Certificate Series"
+    },
+    "certificate_number": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Номер свидетельства о регистрации ТС",
+      "title": "Certificate Number"
+    },
+    "manufacturer": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Изготовитель",
+      "title": "Manufacturer"
+    },
+    "manufacturer_address": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Адрес изготовителя",
+      "title": "Manufacturer Address"
+    },
+    "customs_declaration": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Номер таможенной декларации",
+      "title": "Customs Declaration"
+    },
+    "type_approval_issuer": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Кем выдано одобрение",
+      "title": "Type Approval Issuer"
+    },
+    "type_approval_date": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Дата одобрения типа ТС",
+      "title": "Type Approval Date"
+    },
+    "export_country": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Страна вывоза ТС",
+      "title": "Export Country"
+    },
+    "ownership_document": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Документ на право собственности",
+      "title": "Ownership Document"
+    }
+  },
+  "title": "PTSMask",
+  "type": "object"
+}

@@ -1,0 +1,962 @@
+{
+  "version": 1,
+  "source_form_id": 1538150,
+  "documents": {
+    "pts": {
+      "passport_number": {
+        "name": "Номер ПТС/ЭПТС",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "example_id": 321
+      },
+      "vin_pin": {
+        "name": "ИДЕНТИФИКАЦИОННЫЙ НОМЕР (VIN) / ЗАВОДСКОЙ НОМЕР МАШИНЫ (РАМЫ)",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportVIN",
+        "example_id": 314
+      },
+      "chassis_number": {
+        "name": "ШАССИ (РАМА) №",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportChassisNumber",
+        "example_id": 315
+      },
+      "make": {
+        "name": "МАРКА",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportMark",
+        "example_id": 316
+      },
+      "model": {
+        "name": "МОДЕЛЬ ТС",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "example_id": 388
+      },
+      "vehicle_type": {
+        "name": "Наименование (ТИП ТС)",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportModel",
+        "example_id": 290
+      },
+      "body_number": {
+        "name": "КУЗОВ (КАБИНА, ПРИЦЕП) №:",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportBodyworkNumber",
+        "example_id": 318
+      },
+      "manufacture_year": {
+        "name": "ГОД ИЗГОТОВЛЕНИЯ ТС",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportManufactureYear",
+        "example_id": 319
+      },
+      "category": {
+        "name": "Категория ТС(Док.)",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportCategory",
+        "example_id": 292
+      },
+      "max_permissible_mass_kg": {
+        "name": "Максимальная масса",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportMaximumWeight",
+        "example_id": 320
+      },
+      "environmental_class": {
+        "name": "ПТС: Экологический класс",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportEnvironmentalClass",
+        "example_id": 322
+      },
+      "customs_declaration": {
+        "name": "ПТС: Номер таможенной декларации",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportDeclarationNumber",
+        "example_id": 323
+      },
+      "body_color": {
+        "name": "ПТС: Цвет кузова",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportColor",
+        "example_id": 326
+      },
+      "engine_make_type": {
+        "name": "ПТС: Двигатель",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportEngine",
+        "example_id": 327
+      },
+      "engine_displacement_cm3": {
+        "name": "ПТС: Рабочий объем двигателя",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportCylindersVolume",
+        "example_id": 328
+      },
+      "curb_mass_kg": {
+        "name": "ПТС: Масса транспортного средства",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportWeight",
+        "example_id": 331
+      },
+      "manufacturer": {
+        "name": "ПТС: Изготовитель",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportManufacturer",
+        "example_id": 332
+      },
+      "manufacturer_address": {
+        "name": "ПТС: Адрес изготовителя",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportManufacturerAddress",
+        "example_id": 342
+      },
+      "owner_name": {
+        "name": "ПТС: Наименование (ф. и. о.) собственника",
+        "type": "text",
+        "section": "",
+        "code": "VehiclePassportOwnerName",
+        "example_id": 400
+      },
+      "issuer_address": {
+        "name": "ПТС: Адрес организации, выдавшей паспорт",
+        "type": "text",
+        "section": "",
+        "code": "VehiclePassportIssuerAddress",
+        "example_id": 393
+      },
+      "type_approval_date": {
+        "name": "ПТС: Дата одобрения типа ТС",
+        "type": "date",
+        "section": "",
+        "code": "VehiclePassportTypeApprovalDate",
+        "example_id": 391
+      },
+      "owner_address": {
+        "name": "ПТС: Адрес собственника ТС",
+        "type": "text",
+        "section": "",
+        "code": "VehiclePassportOwnerAddress",
+        "example_id": 395
+      },
+      "registration_date": {
+        "name": "ПТС: Дата регистрации",
+        "type": "date",
+        "section": "",
+        "code": "VehiclePassportRegistrationDate",
+        "example_id": 396
+      },
+      "certificate_series": {
+        "name": "ПТС: Серия свидетельства о регистрации ТС",
+        "type": "text",
+        "section": "",
+        "code": "VehiclePassportCertificateSeries",
+        "example_id": 397
+      },
+      "certificate_number": {
+        "name": "ПТС: Номер свидетельства о регистрации ТС",
+        "type": "text",
+        "section": "",
+        "code": "VehiclePassportCertificateNumber",
+        "example_id": 398
+      },
+      "registration_number": {
+        "name": "ПТС: Регистрационный знак",
+        "type": "text",
+        "section": "",
+        "code": "VehiclePassportRegistrationPlate",
+        "example_id": 399
+      },
+      "sale_date": {
+        "name": "ПТС: Дата продажи (передачи)",
+        "type": "date",
+        "section": "",
+        "code": "VehiclePassportDateOfSale",
+        "example_id": 401
+      },
+      "ownership_document": {
+        "name": "ПТС: Документ на право собственности",
+        "type": "text",
+        "section": "",
+        "code": "VehiclePassportOwnershipDocument",
+        "example_id": 402
+      },
+      "type_approval_number": {
+        "name": "ПТС: Одобрение типа ТС №",
+        "type": "text",
+        "section": "",
+        "code": "VehiclePassportTypeApprovalNumber",
+        "example_id": 403
+      },
+      "engine_type": {
+        "name": "ПТС: Тип двигателя",
+        "type": "text",
+        "section": "",
+        "code": "VehiclePassportEngineType",
+        "example_id": 404
+      }
+    },
+    "epts": {
+      "passport_number": {
+        "name": "Номер ПТС/ЭПТС",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "example_id": 321
+      },
+      "vin_pin": {
+        "name": "ИДЕНТИФИКАЦИОННЫЙ НОМЕР (VIN) / ЗАВОДСКОЙ НОМЕР МАШИНЫ (РАМЫ)",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportVIN",
+        "example_id": 314
+      },
+      "chassis_number": {
+        "name": "ШАССИ (РАМА) №",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportChassisNumber",
+        "example_id": 315
+      },
+      "make": {
+        "name": "МАРКА",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportMark",
+        "example_id": 316
+      },
+      "model": {
+        "name": "МОДЕЛЬ ТС",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "example_id": 388
+      },
+      "body_number": {
+        "name": "КУЗОВ (КАБИНА, ПРИЦЕП) №:",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportBodyworkNumber",
+        "example_id": 318
+      },
+      "manufacture_year": {
+        "name": "ГОД ИЗГОТОВЛЕНИЯ ТС",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportManufactureYear",
+        "example_id": 319
+      },
+      "category_convention": {
+        "name": "Категория ТС(Док.)",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportCategory",
+        "example_id": 292
+      },
+      "max_permissible_mass_kg": {
+        "name": "Максимальная масса",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportMaximumWeight",
+        "example_id": 320
+      },
+      "environmental_class": {
+        "name": "ПТС: Экологический класс",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportEnvironmentalClass",
+        "example_id": 322
+      },
+      "customs_declaration": {
+        "name": "ПТС: Номер таможенной декларации",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportDeclarationNumber",
+        "example_id": 323
+      },
+      "extract_date": {
+        "name": "ПТС: Дата формирования выписки",
+        "type": "date",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportFormationDate",
+        "example_id": 324
+      },
+      "purpose_name": {
+        "name": "ПТС: Наименование транспортного средства",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportName",
+        "example_id": 325
+      },
+      "body_color": {
+        "name": "ПТС: Цвет кузова",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportColor",
+        "example_id": 326
+      },
+      "engine_make_type": {
+        "name": "ПТС: Двигатель",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportEngine",
+        "example_id": 327
+      },
+      "engine_displacement_cm3": {
+        "name": "ПТС: Рабочий объем двигателя",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportCylindersVolume",
+        "example_id": 328
+      },
+      "curb_mass_kg": {
+        "name": "ПТС: Масса транспортного средства",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportWeight",
+        "example_id": 331
+      },
+      "manufacturer": {
+        "name": "ПТС: Изготовитель",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportManufacturer",
+        "example_id": 332
+      },
+      "modification": {
+        "name": "ПТС: Модификация",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportModification",
+        "example_id": 333
+      },
+      "category_tr_ts": {
+        "name": "ПТС: Категория в соответствии с ТР ТС 018/2011",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportCategoryTRTS",
+        "example_id": 334
+      },
+      "issued_by": {
+        "name": "ПТС: Наименование организации (органа), оформившей электронный паспорт транспортного средства",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportOrganizationName",
+        "example_id": 335
+      },
+      "color_shade": {
+        "name": "ПТС: Оттенок цвета в соответствии со спецификацией организации-изготовителя ТС (шасси)",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportColorBySpecification",
+        "example_id": 336
+      },
+      "wheel_formula": {
+        "name": "ПТС: Колесная формула/ведущие колеса",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportChassisConfiguration",
+        "example_id": 337
+      },
+      "fuel_type": {
+        "name": "ПТС: Вид топлива",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportFuelType",
+        "example_id": 338
+      },
+      "transmission_type": {
+        "name": "ПТС: Трансмиссия (тип)",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportTransmission",
+        "example_id": 339
+      },
+      "safety_document": {
+        "name": "ПТС: Документ, подтверждающий соответствие обязательным требованиям безопасности",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportConfrimingDocument",
+        "example_id": 340
+      },
+      "emergency_device_number": {
+        "name": "ПТС: Сведения об идентификационном номере устройства вызова экстренных оперативных служб",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportEmergencyCallDevice",
+        "example_id": 341
+      },
+      "manufacturer_address": {
+        "name": "ПТС: Адрес изготовителя",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportManufacturerAddress",
+        "example_id": 342
+      },
+      "issuer_information": {
+        "name": "ПТС: Иная информация организации, оформившей электронный паспорт",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportOrganizationInfo",
+        "example_id": 343
+      },
+      "base_passport_number": {
+        "name": "ПТС: Номер паспорта базового ТС (шасси)",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportChassisPassportNumber",
+        "example_id": 344
+      },
+      "valid_territory": {
+        "name": "ПТС: Территория, где применяется статус «Действующий»",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportTerritory",
+        "example_id": 345
+      },
+      "other_restrictions": {
+        "name": "ПТС: Ограничения (обременения) за исключением таможенных ограничений",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportOtherRestrictions",
+        "example_id": 346
+      },
+      "seats": {
+        "name": "ПТС: Количество мест для сидения",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportSeatsQty",
+        "example_id": 347
+      },
+      "passenger_capacity": {
+        "name": "ПТС: Пассажировместимость",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportPassengerCapacity",
+        "example_id": 348
+      },
+      "customs_restrictions": {
+        "name": "ПТС: Таможенные ограничения",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportCustomsRestrictions",
+        "example_id": 349
+      },
+      "subtype": {
+        "name": "ПТС: Подтип (ЭПТС или ЭПСМ)",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportSubType",
+        "example_id": 350
+      },
+      "owner_name": {
+        "name": "ПТС: Собственник",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportOwner",
+        "example_id": 352
+      },
+      "issuer_address": {
+        "name": "ПТС: Адрес организации, выдавшей паспорт",
+        "type": "text",
+        "section": "",
+        "code": "VehiclePassportIssuerAddress",
+        "example_id": 393
+      },
+      "type_approval_date": {
+        "name": "ПТС: Дата одобрения типа ТС",
+        "type": "date",
+        "section": "",
+        "code": "VehiclePassportTypeApprovalDate",
+        "example_id": 391
+      },
+      "owner_address": {
+        "name": "ПТС: Адрес собственника ТС",
+        "type": "text",
+        "section": "",
+        "code": "VehiclePassportOwnerAddress",
+        "example_id": 395
+      },
+      "registration_date": {
+        "name": "ПТС: Дата регистрации",
+        "type": "date",
+        "section": "",
+        "code": "VehiclePassportRegistrationDate",
+        "example_id": 396
+      },
+      "certificate_series": {
+        "name": "ПТС: Серия свидетельства о регистрации ТС",
+        "type": "text",
+        "section": "",
+        "code": "VehiclePassportCertificateSeries",
+        "example_id": 397
+      },
+      "certificate_number": {
+        "name": "ПТС: Номер свидетельства о регистрации ТС",
+        "type": "text",
+        "section": "",
+        "code": "VehiclePassportCertificateNumber",
+        "example_id": 398
+      },
+      "sale_date": {
+        "name": "ПТС: Дата продажи (передачи)",
+        "type": "date",
+        "section": "",
+        "code": "VehiclePassportDateOfSale",
+        "example_id": 401
+      },
+      "ownership_document": {
+        "name": "ПТС: Документ на право собственности",
+        "type": "text",
+        "section": "",
+        "code": "VehiclePassportOwnershipDocument",
+        "example_id": 402
+      },
+      "engine_type": {
+        "name": "ПТС: Тип двигателя",
+        "type": "text",
+        "section": "",
+        "code": "VehiclePassportEngineType",
+        "example_id": 404
+      }
+    },
+    "sts": {
+      "vin_pin": {
+        "name": "ИДЕНТИФИКАЦИОННЫЙ НОМЕР (VIN) / ЗАВОДСКОЙ НОМЕР МАШИНЫ (РАМЫ)",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportVIN",
+        "example_id": 314
+      },
+      "chassis_number": {
+        "name": "ШАССИ (РАМА) №",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportChassisNumber",
+        "example_id": 315
+      },
+      "body_number": {
+        "name": "КУЗОВ (КАБИНА, ПРИЦЕП) №:",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportBodyworkNumber",
+        "example_id": 318
+      },
+      "manufacture_year": {
+        "name": "ГОД ИЗГОТОВЛЕНИЯ ТС",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportManufactureYear",
+        "example_id": 319
+      },
+      "category": {
+        "name": "Категория ТС(Док.)",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportCategory",
+        "example_id": 292
+      },
+      "max_permissible_mass_kg": {
+        "name": "Максимальная масса",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportMaximumWeight",
+        "example_id": 320
+      },
+      "body_color": {
+        "name": "ПТС: Цвет кузова",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportColor",
+        "example_id": 326
+      },
+      "environmental_class": {
+        "name": "ПТС: Экологический класс",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportEnvironmentalClass",
+        "example_id": 322
+      },
+      "type_approval_number": {
+        "name": "ПТС: Одобрение типа ТС №",
+        "type": "text",
+        "section": "",
+        "code": "VehiclePassportTypeApprovalNumber",
+        "example_id": 403
+      },
+      "curb_mass_kg": {
+        "name": "ПТС: Масса транспортного средства",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "code": "VehiclePassportWeight",
+        "example_id": 331
+      },
+      "registration_number": {
+        "name": "ПТС: Регистрационный знак",
+        "type": "text",
+        "section": "",
+        "code": "VehiclePassportRegistrationPlate",
+        "example_id": 399
+      },
+      "certificate_series": {
+        "name": "ПТС: Серия свидетельства о регистрации ТС",
+        "type": "text",
+        "section": "",
+        "code": "VehiclePassportCertificateSeries",
+        "example_id": 397
+      },
+      "certificate_number": {
+        "name": "ПТС: Номер свидетельства о регистрации ТС",
+        "type": "text",
+        "section": "",
+        "code": "VehiclePassportCertificateNumber",
+        "example_id": 398
+      },
+      "vehicle_passport_number": {
+        "name": "Номер ПТС/ЭПТС",
+        "type": "text",
+        "section": "ПТС/ЭПТС",
+        "example_id": 321
+      }
+    },
+    "psm": {
+      "passport_number": {
+        "name": "ПСМ: Номер документа",
+        "type": "text",
+        "section": "ПСМ",
+        "code": "PsmDocNum",
+        "example_id": 353
+      },
+      "issue_date": {
+        "name": "ПСМ: Дата выдачи",
+        "type": "date",
+        "section": "ПСМ",
+        "code": "PsmDocDate",
+        "example_id": 354
+      },
+      "make_model": {
+        "name": "ПСМ: Наименование и марка машины",
+        "type": "text",
+        "section": "ПСМ",
+        "code": "PsmVehicleName",
+        "example_id": 355
+      },
+      "manufacturer": {
+        "name": "ПСМ: Предприятие-изготовитель",
+        "type": "text",
+        "section": "ПСМ",
+        "code": "PsmManufacturerName",
+        "example_id": 356
+      },
+      "manufacturer_address": {
+        "name": "ПСМ: Адрес предприятия-изготовителя",
+        "type": "text",
+        "section": "ПСМ",
+        "code": "PsmManufacturerAddress",
+        "example_id": 357
+      },
+      "conformity_number": {
+        "name": "ПСМ: Номер сертификата соответствия",
+        "type": "text",
+        "section": "ПСМ",
+        "code": "PsmCertificateOfConformityNumber",
+        "example_id": 358
+      },
+      "conformity_date": {
+        "name": "ПСМ: Дата сертификата соответствия",
+        "type": "date",
+        "section": "ПСМ",
+        "code": "PsmCertificateOfConformityDate",
+        "example_id": 359
+      },
+      "conformity_issuer": {
+        "name": "ПСМ: Кем выдан",
+        "type": "text",
+        "section": "ПСМ",
+        "code": "PsmCertificateOfConformityIssuer",
+        "example_id": 360
+      },
+      "inspection_number": {
+        "name": "ПСМ: Номер акта гостехосмотра",
+        "type": "text",
+        "section": "ПСМ",
+        "code": "PsmActNum",
+        "example_id": 361
+      },
+      "inspection_date": {
+        "name": "ПСМ: Дата акта гостехосмотра",
+        "type": "date",
+        "section": "ПСМ",
+        "code": "PsmActDate",
+        "example_id": 362
+      },
+      "manufacture_year": {
+        "name": "ПСМ: Год выпуска",
+        "type": "text",
+        "section": "ПСМ",
+        "code": "PsmManufactureYear",
+        "example_id": 363
+      },
+      "machine_number": {
+        "name": "ПСМ: Заводской № машины (рамы)",
+        "type": "text",
+        "section": "ПСМ",
+        "code": "PsmChassisNumber",
+        "example_id": 364
+      },
+      "engine_number": {
+        "name": "ПСМ: Двигатель №",
+        "type": "text",
+        "section": "ПСМ",
+        "code": "PsmEngineNumber",
+        "example_id": 365
+      },
+      "gearbox_number": {
+        "name": "ПСМ: Коробка передач №",
+        "type": "text",
+        "section": "ПСМ",
+        "code": "PsmGearboxNumber",
+        "example_id": 366
+      },
+      "driving_axles_number": {
+        "name": "ПСМ: Основной ведущий мост (мосты) №",
+        "type": "text",
+        "section": "ПСМ",
+        "code": "PsmMainDrivingAxles",
+        "example_id": 367
+      },
+      "body_color": {
+        "name": "ПСМ: Цвет машины",
+        "type": "text",
+        "section": "ПСМ",
+        "code": "PsmColor",
+        "example_id": 368
+      },
+      "propulsion_type": {
+        "name": "ПСМ: Вид движителя",
+        "type": "text",
+        "section": "ПСМ",
+        "code": "PsmPropulsionType",
+        "example_id": 369
+      },
+      "power_full": {
+        "name": "ПСМ: Мощность двигателя, кВт (л. с.)",
+        "type": "text",
+        "section": "ПСМ",
+        "code": "PsmMaximalPower",
+        "example_id": 370
+      },
+      "curb_mass_kg": {
+        "name": "ПСМ: Конструкционная масса",
+        "type": "text",
+        "section": "ПСМ",
+        "code": "PsmCurbWeight",
+        "example_id": 371
+      },
+      "maximum_speed": {
+        "name": "ПСМ: Максимальная конструктивная скорость, км/ч",
+        "type": "text",
+        "section": "ПСМ",
+        "code": "PsmMaximalSpeed",
+        "example_id": 372
+      },
+      "dimensions": {
+        "name": "ПСМ: Габаритные размеры, мм",
+        "type": "text",
+        "section": "ПСМ",
+        "code": "PsmSize",
+        "example_id": 373
+      },
+      "owner_name": {
+        "name": "ПСМ: Наименование собственника",
+        "type": "text",
+        "section": "ПСМ",
+        "code": "PsmOwnerName",
+        "example_id": 374
+      },
+      "owner_address": {
+        "name": "ПСМ: Адрес собственника",
+        "type": "text",
+        "section": "ПСМ",
+        "code": "PsmOwnerAddress",
+        "example_id": 375
+      },
+      "certificate_series": {
+        "name": "ПСМ: Серия свидетельства о регистрации",
+        "type": "text",
+        "section": "ПСМ",
+        "code": "PsmCertificateSeries",
+        "example_id": 376
+      },
+      "certificate_number": {
+        "name": "ПСМ: Номер свидетельства о регистрации",
+        "type": "text",
+        "section": "ПСМ",
+        "code": "PsmCertificateNumber",
+        "example_id": 377
+      },
+      "registration_number": {
+        "name": "ПСМ: Регистрационный знак",
+        "type": "text",
+        "section": "ПСМ",
+        "code": "PsmRegistrationPlate",
+        "example_id": 378
+      },
+      "registration_date": {
+        "name": "ПСМ: Дата регистрации",
+        "type": "text",
+        "section": "ПСМ",
+        "code": "PsmRegistrationDate",
+        "example_id": 379
+      },
+      "registration_issuer": {
+        "name": "ПСМ: Выдано государственной инспекцией гостехнадзора",
+        "type": "text",
+        "section": "ПСМ",
+        "code": "PsmIssuer",
+        "example_id": 380
+      },
+      "deregistration_date": {
+        "name": "ПСМ: Дата снятия с учета",
+        "type": "date",
+        "section": "ПСМ",
+        "code": "PsmDeRegistrationDate",
+        "example_id": 381
+      },
+      "new_owner_name": {
+        "name": "ПСМ: Наименование (фио) нового владельца",
+        "type": "text",
+        "section": "ПСМ",
+        "code": "PsmNewOwnerName",
+        "example_id": 382
+      },
+      "new_owner_address": {
+        "name": "ПСМ: Адрес нового владельца",
+        "type": "text",
+        "section": "ПСМ",
+        "code": "PsmNewOwnerAddress",
+        "example_id": 383
+      },
+      "sale_date": {
+        "name": "ПСМ: Дата продажи (передачи)",
+        "type": "date",
+        "section": "ПСМ",
+        "code": "PsmDateOfSale",
+        "example_id": 384
+      },
+      "old_owner_name": {
+        "name": "ПСМ: Наименование (фио) владельца",
+        "type": "text",
+        "section": "ПСМ",
+        "code": "PsmOldOwnerName",
+        "example_id": 385
+      },
+      "old_owner_address": {
+        "name": "ПСМ: Адрес владельца",
+        "type": "text",
+        "section": "ПСМ",
+        "code": "PsmOldOwnerAddress",
+        "example_id": 386
+      }
+    },
+    "passport": {
+      "last_name": {
+        "name": "Фамилия",
+        "type": "text",
+        "section": "Паспорт",
+        "code": "LastName",
+        "example_id": 284
+      },
+      "first_name": {
+        "name": "Имя",
+        "type": "text",
+        "section": "Паспорт",
+        "code": "FirstName",
+        "example_id": 307
+      },
+      "middle_name": {
+        "name": "Отчество",
+        "type": "text",
+        "section": "Паспорт",
+        "code": "MiddleName",
+        "example_id": 308
+      },
+      "sex": {
+        "name": "Пол",
+        "type": "text",
+        "section": "Паспорт",
+        "code": "Sex",
+        "example_id": 309
+      },
+      "birth_date": {
+        "name": "Дата рождения",
+        "type": "date",
+        "section": "Паспорт",
+        "code": "BirthDate",
+        "example_id": 310
+      },
+      "birth_place": {
+        "name": "Место рождения",
+        "type": "text",
+        "section": "Паспорт",
+        "code": "BirthPlace",
+        "example_id": 311
+      },
+      "series": {
+        "name": "Серия",
+        "type": "text",
+        "section": "Паспорт",
+        "code": "Series",
+        "example_id": 285
+      },
+      "number": {
+        "name": "Номер",
+        "type": "text",
+        "section": "Паспорт",
+        "code": "DocumentNumber",
+        "example_id": 286
+      },
+      "issued_by": {
+        "name": "Кем выдан",
+        "type": "text",
+        "section": "Паспорт",
+        "code": "GivenBy",
+        "example_id": 287
+      },
+      "issue_date": {
+        "name": "Дата выдачи",
+        "type": "date",
+        "section": "Паспорт",
+        "code": "GivenDate",
+        "example_id": 312
+      },
+      "subdivision_code": {
+        "name": "Код подразделения",
+        "type": "text",
+        "section": "Паспорт",
+        "code": "SubdivisionCode",
+        "example_id": 313
+      },
+      "registration_address": {
+        "name": "Адрес регистрации",
+        "type": "text",
+        "section": "Паспорт",
+        "example_id": 288
+      }
+    }
+  }
+}

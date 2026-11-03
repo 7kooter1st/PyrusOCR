@@ -1,5 +1,6 @@
 """Single source of truth for public masks and field mappings."""
 from pydantic import BaseModel, ConfigDict, Field, create_model
+from .document_extensions import EXTRA_LABELS
 
 # name: (type, Russian description)
 FIELDS = {
@@ -57,7 +58,14 @@ PTS = {k: k for k in ("vin_pin", "vehicle_type", "category", "manufacture_year",
     "engine_power_hp", "engine_displacement_cm3", "environmental_class",
     "max_permissible_mass_kg", "curb_mass_kg")}
 PTS.update(passport_number="vehicle_passport_number", make_model="description", engine_make_type=None)
+PTS.update(make='make', model='model', engine_type='engine_type', type_approval_number='type_approval_number', registration_number='registration_number')
+EPTS.update(model='model', engine_type='engine_type', transmission_type='transmission_type', curb_mass_kg='curb_mass_kg')
 DOCUMENT_FIELDS = {"epts": EPTS, "pts": PTS, "sts": STS}
+DOCUMENT_FIELDS['psm'] = {k: k for k in ('manufacture_year', 'engine_number', 'body_color', 'curb_mass_kg', 'registration_number')}
+DOCUMENT_FIELDS['passport'] = {}
+for doc_type, labels in EXTRA_LABELS.items():
+    for key in labels:
+        DOCUMENT_FIELDS[doc_type].setdefault(key, None)
 
 class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
@@ -71,9 +79,11 @@ def make_mask(name, definitions):
 VehicleMask = make_mask("VehicleMask", FIELDS)
 DOCUMENT_MODELS = {}
 for doc_type, mapping in DOCUMENT_FIELDS.items():
-    definitions = {k: FIELDS[v] if v else (str, "Марка, тип двигателя — исходный реквизит")
+    definitions = {k: FIELDS[v] if v else (str, EXTRA_LABELS.get(doc_type, {}).get(k, "Исходный реквизит документа"))
                    for k, v in mapping.items()}
     DOCUMENT_MODELS[doc_type] = make_mask(doc_type.upper() + "Mask", definitions)
 EPTSMask = DOCUMENT_MODELS["epts"]
 PTSMask = DOCUMENT_MODELS["pts"]
 STSMask = DOCUMENT_MODELS["sts"]
+PSMMask = DOCUMENT_MODELS['psm']
+PassportMask = DOCUMENT_MODELS['passport']

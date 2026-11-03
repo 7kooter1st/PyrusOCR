@@ -1,0 +1,39 @@
+{
+  "method": "POST",
+  "path": "tasks/{{pyrus_task_id}}/comments",
+  "json": {
+    "field_updates": [
+      {
+        "id": 283,
+        "value": {
+          "fields": [
+            {
+              "id": 284,
+              "value": "TESTOV"
+            },
+            {
+              "id": 307,
+              "value": "TEST"
+            },
+            {
+              "id": 310,
+              "value": "1990-01-01"
+            },
+            {
+              "id": 285,
+              "value": "00 01"
+            },
+            {
+              "id": 286,
+              "value": "000001"
+            },
+            {
+              "id": 313,
+              "value": "000-001"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

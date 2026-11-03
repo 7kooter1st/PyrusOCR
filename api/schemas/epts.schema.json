@@ -1,0 +1,709 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "passport_number": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Номер паспорта ТС",
+      "title": "Passport Number"
+    },
+    "passport_status": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Статус электронного паспорта",
+      "title": "Passport Status"
+    },
+    "passport_issue_date": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Дата оформления, YYYY-MM-DD",
+      "title": "Passport Issue Date"
+    },
+    "vin_pin": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "VIN/PIN — идентификационный номер",
+      "title": "Vin Pin"
+    },
+    "purpose_name": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Наименование, определяемое назначением",
+      "title": "Purpose Name"
+    },
+    "make": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Марка",
+      "title": "Make"
+    },
+    "commercial_name": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Коммерческое наименование",
+      "title": "Commercial Name"
+    },
+    "category_convention": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Категория по Конвенции",
+      "title": "Category Convention"
+    },
+    "category_tr_ts": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Категория по ТР ТС 018/2011",
+      "title": "Category Tr Ts"
+    },
+    "engine_number": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Номер двигателя",
+      "title": "Engine Number"
+    },
+    "chassis_number": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Шасси / рама",
+      "title": "Chassis Number"
+    },
+    "body_number": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Кузов / кабина / прицеп",
+      "title": "Body Number"
+    },
+    "body_color": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Цвет",
+      "title": "Body Color"
+    },
+    "manufacture_year": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Год изготовления / выпуска",
+      "title": "Manufacture Year"
+    },
+    "engine_displacement_cm3": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Рабочий объём, см³",
+      "title": "Engine Displacement Cm3"
+    },
+    "engine_power_kw": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Мощность, кВт",
+      "title": "Engine Power Kw"
+    },
+    "environmental_class": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Экологический класс",
+      "title": "Environmental Class"
+    },
+    "max_permissible_mass_kg": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Технически допустимая максимальная масса, кг",
+      "title": "Max Permissible Mass Kg"
+    },
+    "engine_make_type": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Исходный реквизит документа",
+      "title": "Engine Make Type"
+    },
+    "model": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Модель",
+      "title": "Model"
+    },
+    "engine_type": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Тип двигателя",
+      "title": "Engine Type"
+    },
+    "transmission_type": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Тип КПП",
+      "title": "Transmission Type"
+    },
+    "curb_mass_kg": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Масса в снаряжённом состоянии, кг",
+      "title": "Curb Mass Kg"
+    },
+    "issue_date": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Дата выдачи",
+      "title": "Issue Date"
+    },
+    "issued_by": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Кем выдан",
+      "title": "Issued By"
+    },
+    "issuer_address": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Адрес организации, выдавшей паспорт",
+      "title": "Issuer Address"
+    },
+    "owner_name": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Наименование (ф. и. о.) собственника",
+      "title": "Owner Name"
+    },
+    "owner_address": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Адрес собственника ТС",
+      "title": "Owner Address"
+    },
+    "sale_date": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Дата продажи (передачи)",
+      "title": "Sale Date"
+    },
+    "registration_date": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Дата регистрации",
+      "title": "Registration Date"
+    },
+    "certificate_series": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Серия свидетельства о регистрации ТС",
+      "title": "Certificate Series"
+    },
+    "certificate_number": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Номер свидетельства о регистрации ТС",
+      "title": "Certificate Number"
+    },
+    "manufacturer": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Изготовитель",
+      "title": "Manufacturer"
+    },
+    "manufacturer_address": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Адрес изготовителя",
+      "title": "Manufacturer Address"
+    },
+    "customs_declaration": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Номер таможенной декларации",
+      "title": "Customs Declaration"
+    },
+    "type_approval_issuer": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Кем выдано одобрение",
+      "title": "Type Approval Issuer"
+    },
+    "type_approval_date": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Дата одобрения типа ТС",
+      "title": "Type Approval Date"
+    },
+    "export_country": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Страна вывоза ТС",
+      "title": "Export Country"
+    },
+    "ownership_document": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Документ на право собственности",
+      "title": "Ownership Document"
+    },
+    "extract_date": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Дата формирования выписки",
+      "title": "Extract Date"
+    },
+    "modification": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Модификация",
+      "title": "Modification"
+    },
+    "color_shade": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Оттенок цвета в соответствии со спецификацией организации-изготовителя ТС (шасси)",
+      "title": "Color Shade"
+    },
+    "wheel_formula": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Колесная формула/ведущие колеса",
+      "title": "Wheel Formula"
+    },
+    "fuel_type": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Вид топлива",
+      "title": "Fuel Type"
+    },
+    "safety_document": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Документ, подтверждающий соответствие обязательным требованиям безопасности",
+      "title": "Safety Document"
+    },
+    "emergency_device_number": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Сведения об идентификационном номере устройства вызова экстренных оперативных служб",
+      "title": "Emergency Device Number"
+    },
+    "issuer_information": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Иная информация организации, оформившей электронный паспорт",
+      "title": "Issuer Information"
+    },
+    "base_passport_number": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Номер паспорта базового ТС (шасси)",
+      "title": "Base Passport Number"
+    },
+    "valid_territory": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Территория, где применяется статус «Действующий»",
+      "title": "Valid Territory"
+    },
+    "other_restrictions": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Ограничения (обременения) за исключением таможенных ограничений",
+      "title": "Other Restrictions"
+    },
+    "seats": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Количество мест для сидения",
+      "title": "Seats"
+    },
+    "passenger_capacity": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Пассажировместимость",
+      "title": "Passenger Capacity"
+    },
+    "customs_restrictions": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Таможенные ограничения",
+      "title": "Customs Restrictions"
+    },
+    "subtype": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Подтип (ЭПТС или ЭПСМ)",
+      "title": "Subtype"
+    }
+  },
+  "title": "EPTSMask",
+  "type": "object"
+}

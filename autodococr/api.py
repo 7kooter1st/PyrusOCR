@@ -8,6 +8,7 @@ from starlette.responses import JSONResponse
 from .config import Settings
 from .contracts import Options, PipelineError, Response
 from .masks import FIELDS, VehicleMask, DOCUMENT_MODELS
+from .pyrus_api import pyrus_router
 
 class BodyLimitMiddleware:
     """Bound bytes before multipart decoding, including chunked requests."""
@@ -39,11 +40,12 @@ class BodyLimitMiddleware:
             return await receive()
         await self.app(scope, replay, send)
 
-def create_app(pipeline=None, settings=None):
+def create_app(pipeline=None, settings=None, pyrus_client_factory=None):
     settings = settings or Settings.from_environment()
     pipeline = pipeline or settings.build_pipeline()
     app = FastAPI(title="AutoDocOCR", version="0.1.0", description="Тестовый API распознавания ПТС, ЭПТС и СТС")
     app.state.pipeline = pipeline
+    app.include_router(pyrus_router(pipeline, pyrus_client_factory))
     app.add_middleware(BodyLimitMiddleware, max_bytes=settings.max_file_bytes + 1024 * 1024)
 
     @app.exception_handler(PipelineError)
@@ -77,7 +79,7 @@ def create_app(pipeline=None, settings=None):
             try:
                 options = Options(required_fields=json.loads(required_fields), document_type=document_type)
             except (json.JSONDecodeError, ValidationError, TypeError):
-                raise PipelineError("invalid_options", "required_fields должен быть JSON-массивом известных полей; document_type: pts/epts/sts", 422) from None
+                raise PipelineError("invalid_options", "required_fields должен быть JSON-массивом известных полей; document_type: pts/epts/sts/psm/passport", 422) from None
             data = await file.read(settings.max_file_bytes + 1)
             if len(data) > settings.max_file_bytes:
                 raise PipelineError("file_too_large", "Превышен размер файла", 413)

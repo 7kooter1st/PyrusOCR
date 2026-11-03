@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from html.parser import HTMLParser
 from .adapters import OCRResult
 from .masks import FIELDS, DOCUMENT_FIELDS
+from .document_extensions import EXTRA_LABELS
 
 ALIASES = {
     "description": ["описание техники"], "vin_pin": ["vin", "pin", "vin/pin", "vin\\pin", "идентификационный номер", "идентификационный номер vin"],
@@ -76,6 +77,11 @@ class Extraction:
 def extract(result: OCRResult, doc_type: str) -> Extraction:
     vehicle, document = {}, {}
     mapping = DOCUMENT_FIELDS.get(doc_type, {})
+    lookup = dict(LOOKUP)
+    lookup.update({label_key(key): key for key in {*mapping, *FIELDS}})
+    lookup.update({label_key(label): key for key, label in EXTRA_LABELS.get(doc_type, {}).items()})
+    if doc_type == 'passport':
+        lookup[label_key('Паспорт выдан')] = 'issued_by'
     def add(key, raw):
         if key in {"_power", "_usage"}:
             if not raw:
@@ -135,12 +141,12 @@ def extract(result: OCRResult, doc_type: str) -> Extraction:
         elif ":" in line:
             pair = tuple(line.split(":", 1))
         if pair:
-            key = LOOKUP.get(label_key(pair[0]))
+            key = lookup.get(label_key(pair[0]))
             if key:
                 if pair[1].strip(): add(key, pair[1])
                 else: pending = key
                 continue
-        key = LOOKUP.get(label_key(line))
+        key = lookup.get(label_key(line))
         if key:
             pending = key
         elif pending:

@@ -1,18 +1,19 @@
 {
   "max_attempts": 2,
   "verify_required": false,
+  "temp_root": "D:/AI/.tmp",
   "backends": [
     {
-      "kind": "lmstudio",
-      "model": "gemma4-ocr",
-      "base_url": "http://127.0.0.1:1234/v1",
-      "timeout": 180
+      "kind": "qwen",
+      "python": "D:/AI/qwen_env/Scripts/python.exe",
+      "model_path": "D:/AI/models/Qwen3-VL-8B-Instruct",
+      "timeout": 300
     },
     {
-      "kind": "lmstudio",
-      "model": "qwen38-ocr",
-      "base_url": "http://127.0.0.1:1234/v1",
-      "timeout": 180
+      "kind": "paddle",
+      "python": "D:/AI/paddle_env/Scripts/python.exe",
+      "device": "gpu:0",
+      "timeout": 300
     }
   ]
 }

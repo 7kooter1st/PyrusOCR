@@ -1,0 +1,216 @@
+{
+  "info": {
+    "name": "AutoDocOCR Pyrus - MANUAL UPDATE EXAMPLES",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Five direct Pyrus update examples with synthetic values and example IDs. Import separately and use only after adapting them for your test task. These requests bypass the local fill-only-empty checks."
+  },
+  "variable": [
+    {
+      "key": "local_api",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "pyrus_api_url",
+      "value": "https://api.pyrus.com/v4"
+    },
+    {
+      "key": "pyrus_auth_url",
+      "value": "https://accounts.pyrus.com/api/v4/auth"
+    },
+    {
+      "key": "pyrus_task_id",
+      "value": ""
+    },
+    {
+      "key": "pyrus_form_id",
+      "value": "1538150"
+    },
+    {
+      "key": "pyrus_file_id",
+      "value": ""
+    },
+    {
+      "key": "pyrus_login",
+      "value": ""
+    },
+    {
+      "key": "pyrus_security_key",
+      "value": ""
+    },
+    {
+      "key": "pyrus_access_token",
+      "value": ""
+    },
+    {
+      "key": "pyrus_files_url",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Update pts SAMPLE VALUES",
+      "request": {
+        "method": "POST",
+        "url": "{{pyrus_api_url}}/tasks/{{pyrus_task_id}}/comments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{pyrus_access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"field_updates\": [\n    {\n      \"id\": 289,\n      \"value\": {\n        \"fields\": [\n          {\n            \"id\": 321,\n            \"value\": \"00AA000001\"\n          },\n          {\n            \"id\": 314,\n            \"value\": \"TEST1234567890123\"\n          },\n          {\n            \"id\": 319,\n            \"value\": \"2020\"\n          },\n          {\n            \"id\": 326,\n            \"value\": \"white\"\n          }\n        ]\n      }\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "MANUAL EXAMPLE ONLY. Contains synthetic values and example field IDs from form 1538150. Direct Pyrus calls do not check whether a field is empty. Use the local process endpoint for automatic fill-only-empty behavior."
+      }
+    },
+    {
+      "name": "Update epts SAMPLE VALUES",
+      "request": {
+        "method": "POST",
+        "url": "{{pyrus_api_url}}/tasks/{{pyrus_task_id}}/comments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{pyrus_access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"field_updates\": [\n    {\n      \"id\": 289,\n      \"value\": {\n        \"fields\": [\n          {\n            \"id\": 321,\n            \"value\": \"000000000000001\"\n          },\n          {\n            \"id\": 314,\n            \"value\": \"TEST1234567890123\"\n          },\n          {\n            \"id\": 324,\n            \"value\": \"2020-01-02\"\n          },\n          {\n            \"id\": 334,\n            \"value\": \"N3\"\n          }\n        ]\n      }\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "MANUAL EXAMPLE ONLY. Contains synthetic values and example field IDs from form 1538150. Direct Pyrus calls do not check whether a field is empty. Use the local process endpoint for automatic fill-only-empty behavior."
+      }
+    },
+    {
+      "name": "Update sts SAMPLE VALUES",
+      "request": {
+        "method": "POST",
+        "url": "{{pyrus_api_url}}/tasks/{{pyrus_task_id}}/comments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{pyrus_access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"field_updates\": [\n    {\n      \"id\": 399,\n      \"value\": \"TEST001\"\n    },\n    {\n      \"id\": 398,\n      \"value\": \"000001\"\n    },\n    {\n      \"id\": 397,\n      \"value\": \"0001\"\n    },\n    {\n      \"id\": 289,\n      \"value\": {\n        \"fields\": [\n          {\n            \"id\": 314,\n            \"value\": \"TEST1234567890123\"\n          }\n        ]\n      }\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "MANUAL EXAMPLE ONLY. Contains synthetic values and example field IDs from form 1538150. Direct Pyrus calls do not check whether a field is empty. Use the local process endpoint for automatic fill-only-empty behavior."
+      }
+    },
+    {
+      "name": "Update psm SAMPLE VALUES",
+      "request": {
+        "method": "POST",
+        "url": "{{pyrus_api_url}}/tasks/{{pyrus_task_id}}/comments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{pyrus_access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"field_updates\": [\n    {\n      \"id\": 387,\n      \"value\": {\n        \"fields\": [\n          {\n            \"id\": 364,\n            \"value\": \"TEST0001\"\n          },\n          {\n            \"id\": 363,\n            \"value\": \"2020\"\n          },\n          {\n            \"id\": 354,\n            \"value\": \"2020-01-02\"\n          },\n          {\n            \"id\": 353,\n            \"value\": \"000001\"\n          }\n        ]\n      }\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "MANUAL EXAMPLE ONLY. Contains synthetic values and example field IDs from form 1538150. Direct Pyrus calls do not check whether a field is empty. Use the local process endpoint for automatic fill-only-empty behavior."
+      }
+    },
+    {
+      "name": "Update passport SAMPLE VALUES",
+      "request": {
+        "method": "POST",
+        "url": "{{pyrus_api_url}}/tasks/{{pyrus_task_id}}/comments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{pyrus_access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"field_updates\": [\n    {\n      \"id\": 283,\n      \"value\": {\n        \"fields\": [\n          {\n            \"id\": 284,\n            \"value\": \"TESTOV\"\n          },\n          {\n            \"id\": 307,\n            \"value\": \"TEST\"\n          },\n          {\n            \"id\": 310,\n            \"value\": \"1990-01-01\"\n          },\n          {\n            \"id\": 285,\n            \"value\": \"00 01\"\n          },\n          {\n            \"id\": 286,\n            \"value\": \"000001\"\n          },\n          {\n            \"id\": 313,\n            \"value\": \"000-001\"\n          }\n        ]\n      }\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "MANUAL EXAMPLE ONLY. Contains synthetic values and example field IDs from form 1538150. Direct Pyrus calls do not check whether a field is empty. Use the local process endpoint for automatic fill-only-empty behavior."
+      }
+    }
+  ]
+}

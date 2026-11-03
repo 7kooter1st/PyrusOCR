@@ -1,4 +1,4 @@
-﻿"""Run real OCR on every dataset image, model by model, with resumable outputs."""
+"""Run real OCR on every dataset image, model by model, with resumable outputs."""
 import argparse
 import csv
 import html
@@ -11,8 +11,7 @@ from pathlib import Path
 from statistics import mean
 
 ROOT = Path(__file__).resolve().parent
-ORDER = ["paddle", "deepseek", "qwen", "gemma", "qwen38"]
-LM_KEYS = {"gemma": ("google/gemma-4-26b-a4b", "gemma4-ocr"), "qwen38": ("qwen/qwen3.8-27b", "qwen38-ocr")}
+ORDER = ["paddle", "deepseek", "qwen"]
 
 TRUTH_MAPPING = {
     "status": "electronic_passport_status", "issue_date": "electronic_passport_issue_date",
@@ -82,49 +81,6 @@ def run_native(model, images, target, env, timeout, qwen_8bit=False):
         result_path = target / image.stem / "ocr.json"
         if not result_path.exists():
             dump(result_path, {"status": "error", "error": "Worker exited or timed out", "returncode": return_code})
-
-def run_lmstudio(model, images, target, env, timeout):
-    from lmstudio_ocr import DEFAULT_PROMPT
-    lms = Path(os.environ["USERPROFILE"]) / ".lmstudio" / "bin" / "lms.exe"
-    key, identifier = LM_KEYS[model]
-    with (target / "worker.log").open("w", encoding="utf-8") as log:
-        for args in (["daemon", "up"], ["unload", "--all"],
-                     ["load", key, "--identifier", identifier, "--context-length", "8192", "--parallel", "1", "--yes"],
-                     ["server", "start", "--port", "1234", "--bind", "127.0.0.1"]):
-            subprocess.run([str(lms), *args], check=True, timeout=timeout, stdout=log, stderr=log, env=env)
-    try:
-        for index, image in enumerate(images):
-            output = target / image.stem
-            output.mkdir(exist_ok=True)
-            if (output / "ocr.json").exists():
-                continue
-            start = time.perf_counter()
-            try:
-                # Same raw-OCR objective as native models; API mask formed afterwards.
-                import httpx
-                import base64
-                from autodococr.images import ImagePreprocessor
-                data = ImagePreprocessor().prepare(image.read_bytes()).data
-                with httpx.Client(timeout=timeout, trust_env=False) as client:
-                    response = client.post("http://127.0.0.1:1234/v1/chat/completions", json={
-                        "model": identifier, "temperature": 0, "max_tokens": 4096,
-                        "messages": [{"role": "user", "content": [
-                            {"type": "text", "text": DEFAULT_PROMPT},
-                            {"type": "image_url", "image_url": {"url": "data:image/png;base64," + base64.b64encode(data).decode()}}]}]})
-                    response.raise_for_status()
-                    body = response.json()
-                    text = body["choices"][0]["message"]["content"]
-                if not isinstance(text, str) or not text.strip():
-                    raise ValueError("Empty output")
-                (output / "raw.txt").write_text(text, encoding="utf-8")
-                result = {"status": "ok", "seconds": time.perf_counter() - start, "characters": len(text),
-                          "finish_reason": body["choices"][0].get("finish_reason")}
-            except Exception as exc:
-                result = {"status": "error", "error": str(exc), "seconds": time.perf_counter() - start}
-            dump(output / "ocr.json", result)
-            print(model, f"{index + 1}/{len(images)}", result["status"], flush=True)
-    finally:
-        subprocess.run([str(lms), "unload", "--all"], timeout=120, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
 
 def summarize(images, models, output, dataset):
     from autodococr.pipeline import Pipeline
@@ -238,10 +194,7 @@ def main():
             continue
         print("START", model, flush=True)
         try:
-            if model in {"paddle", "deepseek", "qwen"}:
-                run_native(model, images, target, env, args.timeout, args.qwen_8bit)
-            else:
-                run_lmstudio(model, images, target, env, args.timeout)
+            run_native(model, images, target, env, args.timeout, args.qwen_8bit)
         except Exception as exc:
             dump(target / "model_error.json", {"error": str(exc)})
             for image in images:

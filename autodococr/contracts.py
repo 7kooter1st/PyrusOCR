@@ -1,12 +1,14 @@
 from enum import Enum
 from typing import Literal
 from pydantic import Field, field_validator
-from .masks import StrictModel, VehicleMask, EPTSMask, PTSMask, STSMask, FIELDS
+from .masks import StrictModel, VehicleMask, EPTSMask, PTSMask, STSMask, PSMMask, PassportMask, FIELDS
 
 class DocumentType(str, Enum):
     pts = "pts"
     epts = "epts"
     sts = "sts"
+    psm = "psm"
+    passport = "passport"
     unknown = "unknown"
 
 class FieldState(str, Enum):
@@ -19,7 +21,7 @@ class FieldState(str, Enum):
 
 class Options(StrictModel):
     required_fields: list[str] = Field(default_factory=list)
-    document_type: Literal["pts", "epts", "sts"] | None = None
+    document_type: Literal["pts", "epts", "sts", "psm", "passport"] | None = None
 
     @field_validator("required_fields")
     @classmethod
@@ -47,7 +49,7 @@ class Response(StrictModel):
     requirements_met: bool
     missing_required_fields: list[str]
     vehicle: VehicleMask
-    document: EPTSMask | PTSMask | STSMask | None
+    document: EPTSMask | PTSMask | STSMask | PSMMask | PassportMask | None
     field_status: dict[str, FieldInfo]
     document_field_status: dict[str, FieldInfo]
     issues: list[Issue]

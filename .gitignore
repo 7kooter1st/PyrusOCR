@@ -55,3 +55,9 @@ coverage.xml
 ocr_dataset_20/
 ocr_dataset_20.zip
 benchmark_output/
+
+# Original integration samples contain credentials and real system responses.
+api/test_api/
+api/test.7z
+api/*.docx
+api/pyrus/*.local.postman_environment.json
