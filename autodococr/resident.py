@@ -8,7 +8,8 @@ from pathlib import Path
 
 from .adapters import BackendError, OCRResult
 
-logger = logging.getLogger(__name__)
+# Use the server's configured handler so startup readiness is visible in Docker logs.
+logger = logging.getLogger("uvicorn.error")
 
 
 class ResidentAdapter:

@@ -24,7 +24,8 @@ def _load_deepseek(torch, model_path):
     model = AutoModel.from_pretrained(
         model_path, trust_remote_code=True, use_safetensors=True,
         local_files_only=True, _attn_implementation="eager",
-    ).eval().to("cuda").to(torch.bfloat16)
+        torch_dtype=torch.bfloat16, low_cpu_mem_usage=True,
+    ).eval().to("cuda")
 
     def recognize(image, output):
         # eval_mode returns text without the upstream token streamer or annotations.

@@ -26,6 +26,7 @@ def test_deepseek_reuses_weights_and_disables_document_streaming(monkeypatch, tm
     assert recognize(tmp_path / "input.png", tmp_path) == "text"
     assert len(loads) == 1 and len(calls) == 2
     assert loads[0]["local_files_only"] and loads[0]["_attn_implementation"] == "eager"
+    assert loads[0]["torch_dtype"] == "bf16" and loads[0]["low_cpu_mem_usage"]
     assert all(c["eval_mode"] and not c["save_results"] for c in calls)
     assert "PRIVATE_STREAM" not in capsys.readouterr().out
 
