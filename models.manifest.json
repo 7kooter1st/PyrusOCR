@@ -2,12 +2,14 @@
   "qwen": {
     "repository": "Qwen/Qwen3-VL-8B-Instruct",
     "source": "https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct",
-    "directory": "models/Qwen3-VL-8B-Instruct"
+    "directory": "models/Qwen3-VL-8B-Instruct",
+    "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b"
   },
   "deepseek": {
     "repository": "deepseek-ai/DeepSeek-OCR-2",
     "source": "https://huggingface.co/deepseek-ai/DeepSeek-OCR-2",
-    "directory": "models/DeepSeek-OCR-2"
+    "directory": "models/DeepSeek-OCR-2",
+    "revision": "aaa02f3811945a91062062994c5c4a3f4c0af2b0"
   },
   "paddle": {
     "repository": "PaddlePaddle/PaddleOCR-VL-1.6",

@@ -1,0 +1,17 @@
+# Build context is an allowlist. Weights, private configs and documents stay outside.
+**
+!requirements.txt
+!requirements/
+!requirements/deepseek.txt
+!requirements/qwen.txt
+!requirements/container-deepseek.txt
+!requirements/container-qwen.txt
+!autodococr/
+!autodococr/*.py
+!api/
+!api/pyrus/
+!api/pyrus/field_mapping.json
+!docker/
+!docker/Dockerfile.deepseek
+!docker/Dockerfile.qwen
+!docker/healthcheck.py

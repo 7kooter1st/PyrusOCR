@@ -1,0 +1,76 @@
+"""A model loaded once per API process, with disposable request artifacts."""
+import gc
+import logging
+import sys
+import tempfile
+import threading
+from pathlib import Path
+
+from .adapters import BackendError, OCRResult
+
+logger = logging.getLogger(__name__)
+
+
+class ResidentAdapter:
+    def __init__(self, kind, model_path, *, temp_root=None, qwen_8bit=False,
+                 qwen_max_pixels=None, num_predict=4096, loader=None):
+        if kind not in {"deepseek", "qwen"}:
+            raise ValueError("Resident backend must be deepseek or qwen")
+        self.name = self.kind = kind
+        self.model_path = model_path
+        self.temp_root = temp_root
+        self.qwen_8bit = qwen_8bit
+        self.qwen_max_pixels = qwen_max_pixels
+        self.num_predict = num_predict
+        self._loader = loader
+        self._recognize = None
+        self._lock = threading.Lock()
+
+    @property
+    def ready(self):
+        return self._recognize is not None
+
+    def start(self):
+        with self._lock:
+            if self.ready:
+                return
+            if not Path(self.model_path).is_dir():
+                raise RuntimeError("Local model directory is missing: " + self.kind)
+            from .model_runtime import load_runtime
+            loader = self._loader or load_runtime
+            try:
+                self._recognize = loader(
+                    self.kind, self.model_path, qwen_8bit=self.qwen_8bit,
+                    qwen_max_pixels=self.qwen_max_pixels, num_predict=self.num_predict)
+                if not callable(self._recognize):
+                    self._recognize = None
+                    raise ValueError("Invalid runtime")
+            except Exception:
+                raise RuntimeError("Model initialization failed: " + self.kind) from None
+            logger.info("Model loaded and ready: %s", self.kind)
+
+    def recognize(self, image):
+        with self._lock:
+            if not self.ready:
+                raise BackendError("Model is not ready: " + self.kind)
+            try:
+                with tempfile.TemporaryDirectory(prefix="pyrusocr-", dir=self.temp_root) as tmp:
+                    image_path = Path(tmp) / "input.png"
+                    image_path.write_bytes(image)
+                    output = Path(tmp) / "output"
+                    output.mkdir()
+                    text = self._recognize(image_path, output)
+                    if not isinstance(text, str) or not text.strip():
+                        raise ValueError("Empty recognition")
+                    return OCRResult(text=text)
+            except Exception:
+                # Model exceptions can include recognized text; expose no raw details.
+                raise BackendError("Resident backend failed: " + self.kind) from None
+
+    def close(self):
+        with self._lock:
+            self._recognize = None
+            gc.collect()
+            torch = sys.modules.get("torch")
+            if torch is not None and torch.cuda.is_available():
+                torch.cuda.empty_cache()

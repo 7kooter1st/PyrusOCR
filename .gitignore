@@ -10,6 +10,7 @@ models/
 # Isolated Python environments
 *_env/
 .venv/
+.download-env/
 venv/
 # Private input documents and generated recognition results
 images/

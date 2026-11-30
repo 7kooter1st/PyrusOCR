@@ -1,5 +1,6 @@
 """Test API: multipart image + required_fields JSON, no retained document data."""
 import json
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
 from pydantic import ValidationError
@@ -43,7 +44,19 @@ class BodyLimitMiddleware:
 def create_app(pipeline=None, settings=None, pyrus_client_factory=None):
     settings = settings or Settings.from_environment()
     pipeline = pipeline or settings.build_pipeline()
-    app = FastAPI(title="AutoDocOCR", version="0.1.0", description="Тестовый API распознавания ПТС, ЭПТС и СТС")
+    @asynccontextmanager
+    async def lifespan(app):
+        managed = [b for b in pipeline.backends if callable(getattr(b, "start", None))]
+        try:
+            for backend in managed:
+                await run_in_threadpool(backend.start)
+            yield
+        finally:
+            for backend in reversed(managed):
+                await run_in_threadpool(backend.close)
+
+    app = FastAPI(title="PyrusOCR", version="0.2.0", lifespan=lifespan,
+                  description="API распознавания документов и интеграции с Pyrus")
     app.state.pipeline = pipeline
     app.include_router(pyrus_router(pipeline, pyrus_client_factory))
     app.add_middleware(BodyLimitMiddleware, max_bytes=settings.max_file_bytes + 1024 * 1024)
@@ -60,6 +73,14 @@ def create_app(pipeline=None, settings=None, pyrus_client_factory=None):
     @app.get("/health")
     def health():
         return {"status": "ok", "backends": [b.name for b in pipeline.backends]}
+
+    @app.get("/ready")
+    def ready():
+        # Liveness stays separate; native subprocess models have no warm readiness.
+        loaded = all(getattr(b, "ready", False) for b in pipeline.backends)
+        return JSONResponse({"status": "ready" if loaded else "not_ready",
+                             "backends": [b.name for b in pipeline.backends]},
+                            status_code=200 if loaded else 503)
 
     @app.get("/v1/masks")
     def masks():

@@ -1,0 +1,4 @@
+-r ../requirements.txt
+-r qwen.txt
+torchvision==0.26.0
+bitsandbytes==0.50.2

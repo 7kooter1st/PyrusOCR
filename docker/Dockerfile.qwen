@@ -1,0 +1,27 @@
+FROM python:3.12-slim-bookworm
+
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PYTHONUTF8=1 \
+    PIP_NO_CACHE_DIR=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
+    HF_HOME=/tmp/huggingface HF_MODULES_CACHE=/tmp/huggingface/modules \
+    HOME=/tmp TORCH_HOME=/tmp/torch \
+    NVIDIA_VISIBLE_DEVICES=all NVIDIA_DRIVER_CAPABILITIES=compute,utility \
+    PYRUSOCR_MODEL_KIND=qwen PYRUSOCR_MODEL_PATH=/models
+
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git libglib2.0-0 libgl1 libgomp1 && rm -rf /var/lib/apt/lists/*
+COPY requirements.txt ./
+COPY requirements/qwen.txt requirements/container-qwen.txt ./requirements/
+RUN python -m pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128 \
+    && python -m pip install -r requirements/container-qwen.txt \
+    && python -m pip check \
+    && python -c "import torch, torchvision, bitsandbytes; from transformers import Qwen3VLForConditionalGeneration, AutoProcessor"
+COPY autodococr/ ./autodococr/
+COPY api/pyrus/field_mapping.json ./api/pyrus/field_mapping.json
+COPY docker/healthcheck.py ./docker/healthcheck.py
+RUN groupadd --gid 10001 app && useradd --uid 10001 --gid app --no-create-home app
+USER 10001:10001
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15m --retries=3 \
+    CMD ["python", "/app/docker/healthcheck.py"]
+CMD ["python", "-m", "uvicorn", "autodococr.resident_app:create_resident_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--no-access-log"]

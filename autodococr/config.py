@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Literal
 from pydantic import Field, model_validator
 from .adapters import NativeAdapter
+from .resident import ResidentAdapter
 from .ollama_adapter import OllamaAdapter, validate_local_url
 from .images import ImagePreprocessor
 from .masks import StrictModel
@@ -11,6 +12,9 @@ from .pipeline import Pipeline
 
 class BackendConfig(StrictModel):
     kind: Literal["qwen", "paddle", "deepseek", "ollama"]
+    execution: Literal["subprocess", "resident"] = "subprocess"
+    qwen_8bit: bool = False
+    qwen_max_pixels: int | None = Field(default=None, ge=65536)
     model: str | None = None
     base_url: str = "http://127.0.0.1:11434"
     num_ctx: int = Field(default=8192, ge=1024, le=32768)
@@ -22,6 +26,18 @@ class BackendConfig(StrictModel):
 
     @model_validator(mode="after")
     def check_backend(self):
+        if self.execution == "resident":
+            if self.kind not in {"deepseek", "qwen"}:
+                raise ValueError("Resident execution supports only deepseek and qwen")
+            if not self.model_path or not self.model_path.strip():
+                raise ValueError("Local model_path required")
+            if self.device != "cuda":
+                raise ValueError("Resident models require cuda; select physical GPU in Docker")
+            if self.kind != "qwen" and (self.qwen_8bit or self.qwen_max_pixels is not None):
+                raise ValueError("Qwen options require a resident qwen backend")
+            return self
+        if self.qwen_8bit or self.qwen_max_pixels is not None:
+            raise ValueError("Qwen resident options require resident execution")
         if self.kind == "ollama":
             if not self.model or not self.model.strip():
                 raise ValueError("Ollama model tag required")
@@ -59,7 +75,12 @@ class Settings(StrictModel):
     def build_pipeline(self):
         backends = []
         for cfg in self.backends:
-            if cfg.kind == "ollama":
+            if cfg.execution == "resident":
+                backends.append(ResidentAdapter(
+                    cfg.kind, cfg.model_path, temp_root=self.temp_root,
+                    qwen_8bit=cfg.qwen_8bit, qwen_max_pixels=cfg.qwen_max_pixels,
+                    num_predict=cfg.num_predict))
+            elif cfg.kind == "ollama":
                 backends.append(OllamaAdapter(cfg.model, cfg.base_url, cfg.timeout, cfg.num_ctx, cfg.num_predict))
             else:
                 backends.append(NativeAdapter(cfg.kind, cfg.python, cfg.model_path,

@@ -1,0 +1,73 @@
+name: pyrusocr
+
+x-service: &model-service
+  restart: unless-stopped
+  init: true
+  read_only: true
+  tmpfs:
+    - /tmp:rw,nosuid,size=2g,mode=1777
+  shm_size: 1gb
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  stop_grace_period: 2m
+  env_file:
+    - path: .env.pyrus
+      required: false
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  deepseek:
+    <<: *model-service
+    profiles: [deepseek]
+    image: ${PYRUSOCR_REGISTRY:-ghcr.io/7kooter1st}/pyrusocr-deepseek:${PYRUSOCR_TAG:-latest}
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.deepseek
+    ports:
+      - "127.0.0.1:${DEEPSEEK_PORT:-8001}:8000"
+    volumes:
+      - type: bind
+        source: ${DEEPSEEK_MODELS_DIR:-./models/DeepSeek-OCR-2}
+        target: /models
+        read_only: true
+        bind:
+          create_host_path: false
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${DEEPSEEK_GPU:-0}"]
+              capabilities: [gpu]
+
+  qwen:
+    <<: *model-service
+    profiles: [qwen]
+    image: ${PYRUSOCR_REGISTRY:-ghcr.io/7kooter1st}/pyrusocr-qwen:${PYRUSOCR_TAG:-latest}
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.qwen
+    ports:
+      - "127.0.0.1:${QWEN_PORT:-8002}:8000"
+    environment:
+      PYRUSOCR_QWEN_8BIT: ${QWEN_8BIT:-false}
+      PYRUSOCR_QWEN_MAX_PIXELS: ${QWEN_MAX_PIXELS:-1048576}
+      PYRUSOCR_MAX_NEW_TOKENS: ${QWEN_MAX_NEW_TOKENS:-4096}
+    volumes:
+      - type: bind
+        source: ${QWEN_MODELS_DIR:-./models/Qwen3-VL-8B-Instruct}
+        target: /models
+        read_only: true
+        bind:
+          create_host_path: false
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${QWEN_GPU:-0}"]
+              capabilities: [gpu]

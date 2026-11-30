@@ -1,0 +1,3 @@
+-r ../requirements.txt
+-r deepseek.txt
+torchvision==0.21.0
