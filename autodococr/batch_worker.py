@@ -35,6 +35,12 @@ def load_model(cfg):
         import torch
         from transformers import Qwen3VLForConditionalGeneration, AutoProcessor
         processor = AutoProcessor.from_pretrained(cfg["model_path"], local_files_only=True)
+        if cfg.get("qwen_max_pixels") is not None:
+            maximum = int(cfg["qwen_max_pixels"])
+            if maximum < 65536:
+                raise ValueError("qwen_max_pixels must be at least 65536")
+            processor.image_processor.size = {"shortest_edge": 65536, "longest_edge": maximum}
+            print("QWEN_IMAGE_MAX_PIXELS", maximum, flush=True)
         placement = {}
         if cfg.get("qwen_8bit"):
             from transformers import BitsAndBytesConfig
@@ -60,6 +66,10 @@ def load_model(cfg):
             with torch.inference_mode():
                 generated = model.generate(**inputs, max_new_tokens=4096, do_sample=False)
             trimmed = [out[len(src):] for src, out in zip(inputs.input_ids, generated)]
+            recognize.last_metadata = {"qwen_max_pixels": cfg.get("qwen_max_pixels"),
+                "input_tokens": int(inputs.input_ids.shape[-1]),
+                "generated_tokens": len(trimmed[0]),
+                "hit_token_limit": len(trimmed[0]) >= 4096}
             return processor.batch_decode(trimmed, skip_special_tokens=True, clean_up_tokenization_spaces=False)[0]
     return recognize
 
@@ -87,10 +97,17 @@ def main():
             (target / "raw.txt").write_text(text, encoding="utf-8")
             result = {"status": "ok", "seconds": time.perf_counter() - start,
                       "load_seconds": load_seconds, "characters": len(text),
-                      "quantization": "int8" if cfg.get("qwen_8bit") else "source"}
+                      "quantization": "int8" if cfg.get("qwen_8bit") else "source",
+                      **getattr(recognize, "last_metadata", {})}
         except Exception as exc:
             result = {"status": "error", "seconds": time.perf_counter() - start,
                       "error": str(exc), "traceback": traceback.format_exc()}
+        if cfg["kind"] == "qwen":
+            import gc
+            import torch
+            gc.collect()
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
         write(target / "ocr.json", result)
         print("IMAGE_DONE", cfg["kind"], Path(job["image"]).name, result["status"], round(result["seconds"], 2), flush=True)
 

@@ -1408,10 +1408,16 @@
       "fields": {
         "last_name": "TESTOV",
         "first_name": "TEST",
+        "middle_name": null,
+        "sex": null,
+        "birth_date": "1990-01-01",
+        "birth_place": null,
         "series": "00 01",
         "number": "000001",
-        "birth_date": "1990-01-01",
-        "subdivision_code": "000-001"
+        "issued_by": null,
+        "issue_date": null,
+        "subdivision_code": "000-001",
+        "registration_address": null
       }
     }
   ]

@@ -1406,10 +1406,40 @@
     {
       "document_type": "psm",
       "fields": {
-        "passport_number": "000001",
-        "machine_number": "TEST0001",
         "manufacture_year": 2020,
-        "issue_date": "2020-01-02"
+        "engine_number": null,
+        "body_color": null,
+        "curb_mass_kg": null,
+        "registration_number": null,
+        "passport_number": "000001",
+        "issue_date": "2020-01-02",
+        "make_model": null,
+        "manufacturer": null,
+        "manufacturer_address": null,
+        "conformity_number": null,
+        "conformity_date": null,
+        "conformity_issuer": null,
+        "inspection_number": null,
+        "inspection_date": null,
+        "machine_number": "TEST0001",
+        "gearbox_number": null,
+        "driving_axles_number": null,
+        "propulsion_type": null,
+        "power_full": null,
+        "maximum_speed": null,
+        "dimensions": null,
+        "owner_name": null,
+        "owner_address": null,
+        "certificate_series": null,
+        "certificate_number": null,
+        "registration_date": null,
+        "registration_issuer": null,
+        "deregistration_date": null,
+        "new_owner_name": null,
+        "new_owner_address": null,
+        "sale_date": null,
+        "old_owner_name": null,
+        "old_owner_address": null
       }
     }
   ]

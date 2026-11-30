@@ -1,10 +1,10 @@
-# AutoDocOCR
+# PyrusOCR
 
 ## Клонирование репозитория
 
 ```powershell
-git clone git@github.com:7kooter1st/AutoDocOCR.git
-cd AutoDocOCR
+git clone https://github.com/7kooter1st/PyrusOCR.git
+cd PyrusOCR
 ```
 
 Для SSH-доступа добавьте публичный ключ в настройки GitHub. Затем выполните
@@ -106,3 +106,9 @@ python download_models.py qwen (или deepseek/paddle).
 Исходный коммит development-версии Transformers Qwen зафиксирован в requirements/qwen.txt.
 Описание техники собирается из явно прочитанных марки и модели/коммерческого наименования,
 если отдельного описания нет; это отмечается в field_status.reason.
+
+## Ollama / Qwen3.8 27B
+
+????????? runtime ? HTTP-???????: [docs/ollama.md](docs/ollama.md).
+?????????: `run\setup_ollama.cmd`; ?????? ???????: `run\run_ollama.cmd`; API ? ????? backend: `run\run_api_ollama.cmd`.
+??????? native-????????? ? config.local.json ???????????.

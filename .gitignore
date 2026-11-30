@@ -61,3 +61,7 @@ api/test_api/
 api/test.7z
 api/*.docx
 api/pyrus/*.local.postman_environment.json
+
+# Project-local Ollama binaries and downloads
+runtime/ollama/
+.downloads/
