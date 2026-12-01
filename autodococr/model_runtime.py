@@ -19,12 +19,17 @@ def load_runtime(kind, model_path, *, qwen_8bit=False, qwen_max_pixels=None,
 
 def _load_deepseek(torch, model_path):
     from transformers import AutoModel, AutoTokenizer
+    if not torch.cuda.is_bf16_supported():
+        source = os.path.join(model_path, "modeling_deepseekocr2.py")
+        with open(source, encoding="utf-8") as model_source:
+            if "torch.bfloat16" in model_source.read():
+                raise RuntimeError("T4 requires the prepared FP16 DeepSeek snapshot")
     tokenizer = AutoTokenizer.from_pretrained(
         model_path, trust_remote_code=True, local_files_only=True)
     model = AutoModel.from_pretrained(
         model_path, trust_remote_code=True, use_safetensors=True,
         local_files_only=True, _attn_implementation="eager",
-        torch_dtype=torch.bfloat16, low_cpu_mem_usage=True,
+        torch_dtype=torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16, low_cpu_mem_usage=True,
     ).eval().to("cuda")
 
     def recognize(image, output):
@@ -51,7 +56,7 @@ def _load_qwen(torch, model_path, qwen_8bit, qwen_max_pixels, num_predict):
             load_in_8bit=True, llm_int8_skip_modules=["model.visual", "lm_head"])
     # Explicit GPU placement: do not silently offload weights to host RAM.
     model = Qwen3VLForConditionalGeneration.from_pretrained(
-        model_path, dtype="auto", device_map={"": 0}, local_files_only=True,
+        model_path, dtype="auto" if torch.cuda.is_bf16_supported() else torch.float16, device_map={"": 0}, local_files_only=True,
         **placement).eval()
 
     def recognize(image, output):

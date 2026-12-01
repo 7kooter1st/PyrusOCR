@@ -20,7 +20,7 @@ def test_deepseek_reuses_weights_and_disables_document_streaming(monkeypatch, tm
     monkeypatch.setitem(sys.modules, "transformers", SimpleNamespace(
         AutoModel=SimpleNamespace(from_pretrained=load),
         AutoTokenizer=SimpleNamespace(from_pretrained=lambda *a, **k: object())))
-    torch = SimpleNamespace(bfloat16="bf16", inference_mode=nullcontext)
+    torch = SimpleNamespace(bfloat16="bf16", float16="fp16", cuda=SimpleNamespace(is_bf16_supported=lambda: True), inference_mode=nullcontext)
     recognize = _load_deepseek(torch, "weights")
     assert recognize(tmp_path / "input.png", tmp_path) == "text"
     assert recognize(tmp_path / "input.png", tmp_path) == "text"
@@ -56,11 +56,11 @@ def test_qwen_reuses_weights_and_applies_int8_and_generation_limits(monkeypatch,
         AutoProcessor=SimpleNamespace(from_pretrained=lambda *a, **k: processor),
         Qwen3VLForConditionalGeneration=SimpleNamespace(from_pretrained=load),
         BitsAndBytesConfig=lambda **kwargs: kwargs))
-    recognize = _load_qwen(SimpleNamespace(inference_mode=nullcontext), "weights", True, 1048576, 123)
+    recognize = _load_qwen(SimpleNamespace(inference_mode=nullcontext, float16="fp16", cuda=SimpleNamespace(is_bf16_supported=lambda: False)), "weights", True, 1048576, 123)
     for _ in range(2):
         assert recognize(tmp_path / "input.png", tmp_path) == "text"
     assert len(loads) == 1 and len(calls) == 2
-    assert loads[0]["device_map"] == {"": 0}
+    assert loads[0]["device_map"] == {"": 0} and loads[0]["dtype"] == "fp16"
     assert loads[0]["quantization_config"]["load_in_8bit"]
     assert processor.image_processor.size["longest_edge"] == 1048576
     assert all(c["max_new_tokens"] == 123 and not c["do_sample"] for c in calls)
