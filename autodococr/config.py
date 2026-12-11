@@ -14,6 +14,7 @@ class BackendConfig(StrictModel):
     kind: Literal["qwen", "paddle", "deepseek", "ollama"]
     execution: Literal["subprocess", "resident"] = "subprocess"
     qwen_8bit: bool = False
+    structured_extraction: bool = True
     qwen_max_pixels: int | None = Field(default=None, ge=65536)
     model: str | None = None
     base_url: str = "http://127.0.0.1:11434"
@@ -79,12 +80,13 @@ class Settings(StrictModel):
                 backends.append(ResidentAdapter(
                     cfg.kind, cfg.model_path, temp_root=self.temp_root,
                     qwen_8bit=cfg.qwen_8bit, qwen_max_pixels=cfg.qwen_max_pixels,
-                    num_predict=cfg.num_predict))
+                    num_predict=cfg.num_predict, structured_extraction=cfg.structured_extraction))
             elif cfg.kind == "ollama":
-                backends.append(OllamaAdapter(cfg.model, cfg.base_url, cfg.timeout, cfg.num_ctx, cfg.num_predict))
+                backends.append(OllamaAdapter(cfg.model, cfg.base_url, cfg.timeout, cfg.num_ctx, cfg.num_predict,
+                                             structured_extraction=cfg.structured_extraction))
             else:
                 backends.append(NativeAdapter(cfg.kind, cfg.python, cfg.model_path,
-                    cfg.timeout, cfg.device, self.temp_root))
+                    cfg.timeout, cfg.device, self.temp_root, structured_extraction=cfg.structured_extraction))
         return Pipeline(backends, max_attempts=self.max_attempts, verify_required=self.verify_required,
             preprocessor=ImagePreprocessor(self.max_file_bytes, self.max_pixels),
             acquire_timeout=self.acquire_timeout)

@@ -32,14 +32,18 @@ def _load_deepseek(torch, model_path):
         torch_dtype=torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16, low_cpu_mem_usage=True,
     ).eval().to("cuda")
 
-    def recognize(image, output):
+    def infer(prompt, image, output):
         # eval_mode returns text without the upstream token streamer or annotations.
         # Suppress upstream diagnostic prints too; request data must not reach logs.
         with torch.inference_mode(), open(os.devnull, "w") as sink, redirect_stdout(sink):
             return model.infer(
-                tokenizer, prompt="<image>\nFree OCR.", image_file=str(image),
+                tokenizer, prompt="<image>\n" + prompt, image_file=str(image),
                 output_path=str(output), base_size=1024, image_size=768,
                 crop_mode=True, save_results=False, eval_mode=True)
+    def recognize(image, output):
+        return infer("Free OCR.", image, output)
+    # DeepSeek's OCR interface requires the image; reuse it alongside OCR text.
+    recognize.structure = infer
     return recognize
 
 
@@ -59,9 +63,8 @@ def _load_qwen(torch, model_path, qwen_8bit, qwen_max_pixels, num_predict):
         model_path, dtype="auto" if torch.cuda.is_bf16_supported() else torch.float16, device_map={"": 0}, local_files_only=True,
         **placement).eval()
 
-    def recognize(image, output):
-        messages = [{"role": "user", "content": [
-            {"type": "image", "image": str(image)}, {"type": "text", "text": PROMPT}]}]
+    def generate(content):
+        messages = [{"role": "user", "content": content}]
         with torch.inference_mode():
             inputs = processor.apply_chat_template(
                 messages, tokenize=True, add_generation_prompt=True,
@@ -70,4 +73,9 @@ def _load_qwen(torch, model_path, qwen_8bit, qwen_max_pixels, num_predict):
             trimmed = [out[len(src):] for src, out in zip(inputs.input_ids, generated)]
             return processor.batch_decode(
                 trimmed, skip_special_tokens=True, clean_up_tokenization_spaces=False)[0]
+    def recognize(image, output):
+        return generate([{"type": "image", "image": str(image)},
+                         {"type": "text", "text": PROMPT}])
+    recognize.structure = lambda prompt, image, output: generate([
+        {"type": "text", "text": prompt}])
     return recognize

@@ -10,6 +10,8 @@ x-service: &model-service
   cap_drop: [ALL]
   security_opt: [no-new-privileges:true]
   stop_grace_period: 2m
+  environment: &model-environment
+    PYRUSOCR_STRUCTURED_EXTRACTION: ${PYRUSOCR_STRUCTURED_EXTRACTION:-true}
   env_file:
     - path: .env.pyrus
       required: false
@@ -54,6 +56,7 @@ services:
     ports:
       - "127.0.0.1:${QWEN_PORT:-8002}:8000"
     environment:
+      <<: *model-environment
       PYRUSOCR_QWEN_8BIT: ${QWEN_8BIT:-false}
       PYRUSOCR_QWEN_MAX_PIXELS: ${QWEN_MAX_PIXELS:-1048576}
       PYRUSOCR_MAX_NEW_TOKENS: ${QWEN_MAX_NEW_TOKENS:-4096}

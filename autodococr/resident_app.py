@@ -11,7 +11,8 @@ def settings_from_environment(environ=None):
     if kind not in {"deepseek", "qwen"}:
         raise ValueError("PYRUSOCR_MODEL_KIND must be deepseek or qwen")
     backend = {"kind": kind, "execution": "resident",
-               "model_path": env.get("PYRUSOCR_MODEL_PATH", "/models")}
+               "model_path": env.get("PYRUSOCR_MODEL_PATH", "/models"),
+               "structured_extraction": env.get("PYRUSOCR_STRUCTURED_EXTRACTION", "true")}
     if kind == "qwen":
         backend.update(qwen_8bit=env.get("PYRUSOCR_QWEN_8BIT", "false"),
                        qwen_max_pixels=env.get("PYRUSOCR_QWEN_MAX_PIXELS", "1048576"),

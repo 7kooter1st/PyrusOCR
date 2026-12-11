@@ -22,7 +22,7 @@ def test_vision_request_and_contract(monkeypatch,image_bytes):
         assert body['options']['temperature']==0
         return httpx.Response(200,json={'done':True,'message':{'content':'Паспорт транспортного средства'}})
     install_transport(monkeypatch,handler)
-    backend=ollama_adapter.OllamaAdapter('qwen3.8:27b')
+    backend=ollama_adapter.OllamaAdapter('qwen3.8:27b', structured_extraction=False)
     assert backend.recognize(image_bytes).text=='Паспорт транспортного средства'
 
 

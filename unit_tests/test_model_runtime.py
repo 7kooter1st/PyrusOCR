@@ -25,6 +25,9 @@ def test_deepseek_reuses_weights_and_disables_document_streaming(monkeypatch, tm
     assert recognize(tmp_path / "input.png", tmp_path) == "text"
     assert recognize(tmp_path / "input.png", tmp_path) == "text"
     assert len(loads) == 1 and len(calls) == 2
+    assert recognize.structure('STRUCTURE OCR TEXT', tmp_path / 'input.png', tmp_path) == 'text'
+    assert len(loads) == 1 and len(calls) == 3
+    assert calls[-1]['prompt'] == '<image>\nSTRUCTURE OCR TEXT'
     assert loads[0]["local_files_only"] and loads[0]["_attn_implementation"] == "eager"
     assert loads[0]["torch_dtype"] == "bf16" and loads[0]["low_cpu_mem_usage"]
     assert all(c["eval_mode"] and not c["save_results"] for c in calls)
@@ -32,7 +35,7 @@ def test_deepseek_reuses_weights_and_disables_document_streaming(monkeypatch, tm
 
 
 def test_qwen_reuses_weights_and_applies_int8_and_generation_limits(monkeypatch, tmp_path):
-    loads, calls = [], []
+    loads, calls, messages = [], [], []
     class Inputs(dict):
         input_ids = [[1, 2]]
         def to(self, device): return self
@@ -44,7 +47,9 @@ def test_qwen_reuses_weights_and_applies_int8_and_generation_limits(monkeypatch,
             return [[1, 2, 3, 4]]
     class Processor:
         image_processor = SimpleNamespace(size={})
-        def apply_chat_template(self, *args, **kwargs): return Inputs()
+        def apply_chat_template(self, *args, **kwargs):
+            messages.append(args[0])
+            return Inputs()
         def batch_decode(self, trimmed, **kwargs):
             assert trimmed == [[3, 4]]
             return ["text"]
@@ -60,6 +65,10 @@ def test_qwen_reuses_weights_and_applies_int8_and_generation_limits(monkeypatch,
     for _ in range(2):
         assert recognize(tmp_path / "input.png", tmp_path) == "text"
     assert len(loads) == 1 and len(calls) == 2
+    assert recognize.structure('STRUCTURE OCR TEXT', tmp_path / 'input.png', tmp_path) == 'text'
+    assert len(loads) == 1 and len(calls) == 3
+    assert messages[-1] == [{'role': 'user', 'content': [
+        {'type': 'text', 'text': 'STRUCTURE OCR TEXT'}]}]
     assert loads[0]["device_map"] == {"": 0} and loads[0]["dtype"] == "fp16"
     assert loads[0]["quantization_config"]["load_in_8bit"]
     assert processor.image_processor.size["longest_edge"] == 1048576

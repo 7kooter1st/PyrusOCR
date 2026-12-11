@@ -91,6 +91,45 @@ python3 -m venv .download-env
 
 ## 2. Сборка образов
 
+### Автоматическая публикация ветки с контейнерами
+
+Push ветки `containers/**` запускает `.github/workflows/containers.yml`: сначала тесты,
+затем независимые сборки Linux/amd64 для QwenVL и DeepSeek. После успешной сборки каждой
+модели её образ публикуется в GitHub Container Registry средствами `GITHUB_TOKEN`
+с разрешением `packages: write`. Секреты и веса моделей в образы не включаются.
+
+Для ветки `containers/structured-ocr` публикуются:
+
+```text
+ghcr.io/7kooter1st/pyrusocr-qwen:containers-structured-ocr
+ghcr.io/7kooter1st/pyrusocr-deepseek:containers-structured-ocr
+```
+
+Каждый образ также получает тег `sha-<полный SHA коммита>` для точного выбора версии.
+Тег `latest` при публикации этой ветки не изменяется. Ручной запуск workflow доступен
+через Actions → Container images → Run workflow с параметром `publish=true`.
+
+После успешной публикации укажите в `.env`:
+
+```dotenv
+PYRUSOCR_TAG=containers-structured-ocr
+```
+
+Для приватных пакетов предварительно выполните `docker login ghcr.io` под учётной
+записью с доступом на чтение пакетов. Затем запустите только нужную модель:
+
+```bash
+docker compose --profile qwen pull qwen
+docker compose --profile qwen up -d --no-build qwen
+# Либо DeepSeek:
+docker compose --profile deepseek pull deepseek
+docker compose --profile deepseek up -d --no-build deepseek
+```
+
+Пути к моделям в `.env` должны указывать на подготовленные полные snapshots на сервере.
+
+### Локальная сборка
+
 Собрать на Ubuntu-сервере или другой Linux/amd64-машине с Docker:
 
 ```bash
@@ -223,6 +262,36 @@ API по-прежнему не имеет собственной авториз�
 Docker включена. Остановленные вручную сервисы сами не запускаются.
 
 ## Приёмка на целевом сервере
+
+### Структурирование OCR-текста
+
+По умолчанию Qwen и DeepSeek после OCR передают распознанный текст той же загруженной
+модели для получения JSON по маскам API. Веса повторно не загружаются. Qwen использует
+текстовый запрос; DeepSeek повторно получает исходное изображение вместе с OCR-текстом,
+поскольку используется его интерфейс `infer`. Это дополнительная генерация и увеличение
+времени запроса. Для Ollama второй этап также использует тот же model tag и JSON-режим.
+Pyrus preview/apply получают поля через тот же pipeline, дополнительных вызовов Pyrus нет.
+
+Чтобы применить локально изменённый код при Docker-развёртывании, перенесите изменения
+на сервер и из корня проекта пересоберите нужный сервис:
+
+```bash
+docker compose --profile qwen up -d --build qwen
+# Для DeepSeek:
+docker compose --profile deepseek up -d --build deepseek
+```
+
+При запуске через `run/start_native_linux.sh` обновите файлы и перезапустите существующий
+процесс службы. Новые веса и отдельная модель не требуются.
+Для отключения установите в `.env` `PYRUSOCR_STRUCTURED_EXTRACTION=false` и пересоздайте
+Docker-сервис; при native-запуске задайте эту переменную в окружении службы.
+Для JSON-конфига используется `structured_extraction: false` внутри нужного backend.
+
+Проверьте документ, на котором раньше возвращалось мало полей, и Pyrus preview.
+`issues[].code=structuring_failed` означает, что JSON-этап не удался и сработал прежний
+разбор текста. Успешный второй этап не гарантирует точность распознанных реквизитов.
+
+### Проверки GPU
 
 Успешная сборка образа и unit-тесты не подтверждают CUDA-совместимость и качество OCR.
 Перед эксплуатацией проверьте каждую модель на GPU: запуск и `/ready`, два запроса без

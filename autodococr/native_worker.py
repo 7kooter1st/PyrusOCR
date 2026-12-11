@@ -14,15 +14,19 @@ def main():
         processor = AutoProcessor.from_pretrained(cfg["model_path"], local_files_only=True)
         model = Qwen3VLForConditionalGeneration.from_pretrained(cfg["model_path"],
             dtype="auto", device_map="auto", local_files_only=True).eval()
-        messages = [{"role": "user", "content": [{"type": "image", "image": cfg["image"]},
-                    {"type": "text", "text": PROMPT}]}]
-        inputs = processor.apply_chat_template(messages, tokenize=True, add_generation_prompt=True,
-            return_dict=True, return_tensors="pt").to(model.device)
-        with torch.inference_mode():
-            generated = model.generate(**inputs, max_new_tokens=4096, do_sample=False)
-        trimmed = [out[len(src):] for src, out in zip(inputs.input_ids, generated)]
-        text = processor.batch_decode(trimmed, skip_special_tokens=True,
-            clean_up_tokenization_spaces=False)[0]
+        def generate(prompt, image=None):
+            content = [{"type": "text", "text": prompt}]
+            if image:
+                content.insert(0, {"type": "image", "image": image})
+            messages = [{"role": "user", "content": content}]
+            inputs = processor.apply_chat_template(messages, tokenize=True, add_generation_prompt=True,
+                return_dict=True, return_tensors="pt").to(model.device)
+            with torch.inference_mode():
+                generated = model.generate(**inputs, max_new_tokens=4096, do_sample=False)
+            trimmed = [out[len(src):] for src, out in zip(inputs.input_ids, generated)]
+            return processor.batch_decode(trimmed, skip_special_tokens=True,
+                clean_up_tokenization_spaces=False)[0]
+        text = generate(PROMPT, cfg['image'])
     elif kind == "paddle":
         from paddleocr import PaddleOCRVL
         pipeline = PaddleOCRVL(pipeline_version="v1.6", device=cfg["device"])
@@ -47,7 +51,20 @@ def main():
             if file.suffix in {".mmd", ".md", ".txt"}:
                 chunks.append(file.read_text(encoding="utf-8"))
         text = "\n".join(chunks) or (output if isinstance(output, str) else "")
-    Path(cfg["result"]).write_text(json.dumps({"text": text}, ensure_ascii=False), encoding="utf-8")
+        def generate(prompt):
+            with torch.inference_mode():
+                return model.infer(tokenizer, prompt='<image>\n' + prompt,
+                    image_file=cfg['image'], output_path=cfg['output'],
+                    base_size=1024, image_size=768, crop_mode=True,
+                    save_results=False, eval_mode=True)
+    result = {'text': text}
+    if cfg.get('structured_extraction') and kind != 'paddle' and text.strip():
+        try:
+            result['structured_text'] = generate(
+                cfg['structuring_prompt_prefix'] + json.dumps(text, ensure_ascii=False))
+        except Exception:
+            pass  # The API process marks failed structuring and retains original OCR.
+    Path(cfg["result"]).write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
 
 if __name__ == "__main__":
     main()

@@ -62,7 +62,8 @@ class Pipeline:
                 text = '\n'.join(result.text + '\n' + '\n'.join(
                     f'{key}: {value}' for key, value in result.fields.items() if value is not None)
                     for result in results)
-                return OCRResult(text=text, document_type=next(iter(types), None))
+                return OCRResult(text=text, document_type=next(iter(types), None),
+                                 structuring_failed=any(r.structuring_failed for r in results))
         combined = PreparedImage(b'', prepared[0].width, prepared[0].height,
                                  list(dict.fromkeys(w for image in prepared for w in image.warnings)))
         if not self._lock.acquire(timeout=self.acquire_timeout):
@@ -89,6 +90,9 @@ class Pipeline:
                 issues.append(Issue(code="backend_failed", message="Ошибка модели " + backend.name))
                 continue
             successful += 1
+            if result.structuring_failed:
+                issues.append(Issue(code="structuring_failed", message=
+                    "Модель не смогла структурировать OCR-текст; использован обычный разбор"))
             detected = classify(result, options.document_type)
             if detected == "unknown":
                 issues.append(Issue(code="unclassified_attempt", message="Тип документа не определён"))

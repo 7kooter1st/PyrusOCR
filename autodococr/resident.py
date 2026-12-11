@@ -14,7 +14,8 @@ logger = logging.getLogger("uvicorn.error")
 
 class ResidentAdapter:
     def __init__(self, kind, model_path, *, temp_root=None, qwen_8bit=False,
-                 qwen_max_pixels=None, num_predict=4096, loader=None):
+                 qwen_max_pixels=None, num_predict=4096, loader=None,
+                 structured_extraction=True):
         if kind not in {"deepseek", "qwen"}:
             raise ValueError("Resident backend must be deepseek or qwen")
         self.name = self.kind = kind
@@ -23,6 +24,7 @@ class ResidentAdapter:
         self.qwen_8bit = qwen_8bit
         self.qwen_max_pixels = qwen_max_pixels
         self.num_predict = num_predict
+        self.structured_extraction = structured_extraction
         self._loader = loader
         self._recognize = None
         self._lock = threading.Lock()
@@ -63,7 +65,12 @@ class ResidentAdapter:
                     text = self._recognize(image_path, output)
                     if not isinstance(text, str) or not text.strip():
                         raise ValueError("Empty recognition")
-                    return OCRResult(text=text)
+                    result = OCRResult(text=text)
+                    if self.structured_extraction and hasattr(self._recognize, 'structure'):
+                        from .structuring import enrich
+                        result = enrich(result, lambda prompt: self._recognize.structure(
+                            prompt, image_path, output))
+                    return result
             except Exception:
                 # Model exceptions can include recognized text; expose no raw details.
                 raise BackendError("Resident backend failed: " + self.kind) from None
