@@ -22,9 +22,9 @@ class PyrusConfig:
     max_attachments: int = 20
 
     @classmethod
-    def from_environment(cls):
+    def from_environment(cls, task_id=None):
         try:
-            task_id = int(os.environ['PYRUS_TASK_ID'])
+            task_id = int(os.environ['PYRUS_TASK_ID'] if task_id is None else task_id)
             if task_id <= 0:
                 raise ValueError()
         except (KeyError, ValueError):

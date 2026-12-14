@@ -10,6 +10,7 @@ from .config import Settings
 from .contracts import Options, PipelineError, Response
 from .masks import FIELDS, VehicleMask, DOCUMENT_MODELS
 from .pyrus_api import pyrus_router
+from .jobs import JobQueue
 
 class BodyLimitMiddleware:
     """Bound bytes before multipart decoding, including chunked requests."""
@@ -44,20 +45,25 @@ class BodyLimitMiddleware:
 def create_app(pipeline=None, settings=None, pyrus_client_factory=None):
     settings = settings or Settings.from_environment()
     pipeline = pipeline or settings.build_pipeline()
+    jobs = JobQueue(pipeline, pyrus_client_factory)
     @asynccontextmanager
     async def lifespan(app):
         managed = [b for b in pipeline.backends if callable(getattr(b, "start", None))]
         try:
             for backend in managed:
                 await run_in_threadpool(backend.start)
+            jobs.start()
             yield
         finally:
+            await run_in_threadpool(jobs.close)
             for backend in reversed(managed):
                 await run_in_threadpool(backend.close)
 
-    app = FastAPI(title="PyrusOCR", version="0.2.0", lifespan=lifespan,
+    app = FastAPI(title="PyrusOCR", version="0.3.0", lifespan=lifespan,
                   description="API распознавания документов и интеграции с Pyrus")
     app.state.pipeline = pipeline
+    app.state.jobs = jobs
+    app.include_router(jobs.router)
     app.include_router(pyrus_router(pipeline, pyrus_client_factory))
     app.add_middleware(BodyLimitMiddleware, max_bytes=settings.max_file_bytes + 1024 * 1024)
 
@@ -90,6 +96,7 @@ def create_app(pipeline=None, settings=None, pyrus_client_factory=None):
                            for k, (kind, description) in FIELDS.items()}}
 
     @app.post("/v1/recognize", response_model=Response)
+    @app.post("/v1/recognize/async", status_code=202, dependencies=[jobs.auth], response_model=jobs.receipt)
     async def recognize(request: Request, file: UploadFile = File(...), required_fields: str = Form("[]"),
                         document_type: str | None = Form(None)):
         try:
@@ -104,6 +111,8 @@ def create_app(pipeline=None, settings=None, pyrus_client_factory=None):
             data = await file.read(settings.max_file_bytes + 1)
             if len(data) > settings.max_file_bytes:
                 raise PipelineError("file_too_large", "Превышен размер файла", 413)
+            if request.scope["route"].path.endswith("/async"):
+                return await run_in_threadpool(jobs.image, data, options)
             return await run_in_threadpool(pipeline.run, data, options)
         finally:
             await file.close()

@@ -1,0 +1,5 @@
+FROM redis:7.4-alpine
+LABEL org.opencontainers.image.source="https://github.com/7kooter1st/PyrusOCR"
+USER redis
+HEALTHCHECK --interval=5s --timeout=3s --retries=10 CMD redis-cli ping | grep -q PONG
+CMD ["redis-server", "--protected-mode", "no", "--save", "", "--appendonly", "no", "--maxmemory", "256mb", "--maxmemory-policy", "noeviction", "--slowlog-log-slower-than", "-1"]

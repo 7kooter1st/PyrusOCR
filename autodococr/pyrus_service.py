@@ -80,12 +80,18 @@ class PyrusService:
     def __init__(self, client, pipeline, mapping=None):
         self.client, self.pipeline, self.mapping = client, pipeline, mapping
 
-    def process(self, mode='preview'):
+    def process(self, mode='preview', *, attachment_id=None, form_id=None):
         if mode not in {'preview', 'apply'}:
             raise PipelineError('invalid_mode', 'Режим должен быть preview или apply', 422)
         task = self.client.get_task()
+        if form_id is not None and task['form_id'] != form_id:
+            raise PipelineError('form_mismatch', 'Форма задачи изменилась', 422)
         form = self.client.get_form(task['form_id'])
         attachments = selected_attachments(task, self.client.config)
+        if attachment_id is not None:
+            attachments = [a for a in attachments if a['id'] == attachment_id]
+            if not attachments:
+                raise PipelineError('attachment_not_found', 'Вложение отсутствует в поле задачи', 422)
         documents, files, errors = [], [], []
         for attachment in attachments:
             file_report = {'attachment_id': attachment['id']}
@@ -112,7 +118,13 @@ class PyrusService:
                 errors.append({'attachment_id': attachment['id'], 'code': exc.code})
         if mode == 'apply':
             # Refresh immediately before writing: fields may have changed during OCR.
+            original_form = task['form_id']
             task = self.client.get_task()
+            if task['form_id'] != original_form:
+                raise PipelineError('form_mismatch', 'Форма задачи изменилась', 422)
+            if attachment_id is not None and not any(
+                    a['id'] == attachment_id for a in selected_attachments(task, self.client.config)):
+                raise PipelineError('attachment_changed', 'Вложение удалено до записи', 422)
             form = self.client.get_form(task['form_id'])
         result = plan_updates(task, form, documents, self.mapping)
         result.update(mode=mode, files=files, errors=errors)

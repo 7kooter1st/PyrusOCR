@@ -1,11 +1,105 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "AutoDocOCR",
-    "description": "Тестовый API распознавания ПТС, ЭПТС и СТС",
-    "version": "0.1.0"
+    "title": "PyrusOCR",
+    "description": "API распознавания документов и интеграции с Pyrus",
+    "version": "0.3.0"
   },
   "paths": {
+    "/v1/pyrus/process/async": {
+      "post": {
+        "tags": [
+          "Queue"
+        ],
+        "summary": "Pyrus",
+        "operationId": "pyrus_v1_pyrus_process_async_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/queue/status": {
+      "get": {
+        "tags": [
+          "Queue"
+        ],
+        "summary": "Status",
+        "operationId": "status_v1_queue_status_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/pyrus/process": {
       "post": {
         "tags": [
@@ -100,6 +194,22 @@
         }
       }
     },
+    "/ready": {
+      "get": {
+        "summary": "Ready",
+        "operationId": "ready_ready_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/masks": {
       "get": {
         "summary": "Masks",
@@ -110,6 +220,56 @@
             "content": {
               "application/json": {
                 "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/recognize/async": {
+      "post": {
+        "summary": "Recognize",
+        "operationId": "recognize_v1_recognize_async_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_recognize_v1_recognize_async_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
               }
             }
           }
@@ -157,10 +317,42 @@
   },
   "components": {
     "schemas": {
+      "Body_recognize_v1_recognize_async_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "required_fields": {
+            "type": "string",
+            "title": "Required Fields",
+            "default": "[]"
+          },
+          "document_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_recognize_v1_recognize_async_post"
+      },
       "Body_recognize_v1_recognize_post": {
         "properties": {
           "file": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "File"
           },
@@ -952,6 +1144,48 @@
           "message"
         ],
         "title": "Issue"
+      },
+      "JobRequest": {
+        "properties": {
+          "task_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Task Id"
+          },
+          "attachment_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Attachment Id"
+          },
+          "form_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Form Id"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "apply",
+              "preview"
+            ],
+            "title": "Mode",
+            "default": "preview"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "task_id",
+          "attachment_id"
+        ],
+        "title": "JobRequest"
       },
       "OfflinePreview": {
         "properties": {
@@ -2027,6 +2261,26 @@
         "additionalProperties": false,
         "type": "object",
         "title": "ProcessRequest"
+      },
+      "Receipt": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "title": "Job Id"
+          },
+          "status": {
+            "type": "string",
+            "const": "queued",
+            "title": "Status",
+            "default": "queued"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "job_id"
+        ],
+        "title": "Receipt"
       },
       "RecognizedDocument": {
         "properties": {

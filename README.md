@@ -1,5 +1,7 @@
 # PyrusOCR
 
+[Асинхронный API и Redis Streams](docs/queue.md) · [Техническая документация](docs/PyrusOCR-Technical.docx)
+
 ## Ubuntu и Docker
 
 Два независимых GPU-сервиса с загрузкой модели один раз при старте: **DeepSeek-OCR-2** и **Qwen3-VL-8B-Instruct**. Каждый предоставляет API распознавания и Pyrus-маршруты. Веса подключаются отдельно, вне образов.
@@ -36,7 +38,7 @@ Copy-Item config.example.json config.local.json
 API: http://127.0.0.1:8000, Swagger: http://127.0.0.1:8000/docs.
 API тестовый, без авторизации, запускается только на loopback.
 Один процесс / один worker: блокировка защищает переключение GPU-моделей.
-При занятости возвращается 503 с кодом busy, очереди в первой версии нет.
+При занятости синхронный метод возвращает 503 busy. Для постановки в очередь используйте методы /async.
 
 Если venv создался без pip:
 `python -m pip --python .venv/Scripts/python.exe install -r requirements-dev.txt`.

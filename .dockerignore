@@ -15,3 +15,4 @@
 !docker/Dockerfile.deepseek
 !docker/Dockerfile.qwen
 !docker/healthcheck.py
+!docker/Dockerfile.redis

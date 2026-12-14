@@ -11,7 +11,12 @@ x-service: &model-service
   security_opt: [no-new-privileges:true]
   stop_grace_period: 2m
   environment: &model-environment
+    PYRUSOCR_REDIS_URL: redis://queue:6379/0
     PYRUSOCR_STRUCTURED_EXTRACTION: ${PYRUSOCR_STRUCTURED_EXTRACTION:-true}
+  depends_on:
+    queue:
+      condition: service_healthy
+  networks: [default, broker]
   env_file:
     - path: .env.pyrus
       required: false
@@ -22,6 +27,24 @@ x-service: &model-service
       max-file: "3"
 
 services:
+  queue:
+    networks: [broker]
+    image: ${PYRUSOCR_REGISTRY:-ghcr.io/7kooter1st}/pyrusocr-redis:${PYRUSOCR_TAG:-latest}
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.redis
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /data:rw,nosuid,noexec,size=1m
+    mem_limit: 512m
+    memswap_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: "1m"
+        max-file: "2"
+
   deepseek:
     <<: *model-service
     profiles: [deepseek]
@@ -74,3 +97,8 @@ services:
             - driver: nvidia
               device_ids: ["${QWEN_GPU:-0}"]
               capabilities: [gpu]
+
+networks:
+  default: {}
+  broker:
+    internal: true
