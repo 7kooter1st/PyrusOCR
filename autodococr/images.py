@@ -4,6 +4,7 @@ import warnings
 from dataclasses import dataclass
 from PIL import Image, ImageOps, ImageStat, UnidentifiedImageError
 from .contracts import PipelineError
+from .orientation import correct_orientation, deskew
 
 @dataclass
 class PreparedImage:
@@ -40,13 +41,14 @@ class ImagePreprocessor:
             raise PipelineError("image_too_large", "Превышено число пикселей", 413) from None
         except (UnidentifiedImageError, OSError, ValueError):
             raise PipelineError("invalid_image", "Изображение повреждено или не читается", 415) from None
-        signals = []
+        image, signals = correct_orientation(image)
+        image, skew_signals = deskew(image)
+        signals.extend(skew_signals)
         if min(image.size) < 400:
             signals.append("low_resolution")
         gray = ImageOps.grayscale(image)
         if ImageStat.Stat(gray).stddev[0] < 8:
             signals.append("low_contrast")
-        # Preserve full image; EXIF orientation is reliable, guessed rotation/crop is not.
         out = io.BytesIO()
         image.save(out, format="PNG")
         return PreparedImage(out.getvalue(), image.width, image.height, signals)

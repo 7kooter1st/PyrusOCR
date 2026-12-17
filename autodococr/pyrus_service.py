@@ -108,7 +108,8 @@ class PyrusService:
                     fields = {key: value for key, value in response.document.model_dump().items()
                               if value is not None and response.document_field_status[key].status == FieldState.extracted}
                 file_report.update(document_type=kind, status=response.status,
-                                   issues=[i.code for i in response.issues])
+                                   issues=[i.code for i in response.issues],
+                                   result=response.model_dump(mode="json"))
                 if kind != 'unknown':
                     documents.append({'document_type': kind, 'fields': fields,
                                       'attachment_id': attachment['id']})
@@ -120,6 +121,9 @@ class PyrusService:
             # Refresh immediately before writing: fields may have changed during OCR.
             original_form = task['form_id']
             task = self.client.get_task()
+            remaining = {a['id'] for a in selected_attachments(task, self.client.config)}
+            if any(a['id'] not in remaining for a in attachments):
+                raise PipelineError('attachment_changed', 'Вложение удалено до записи', 422)
             if task['form_id'] != original_form:
                 raise PipelineError('form_mismatch', 'Форма задачи изменилась', 422)
             if attachment_id is not None and not any(
