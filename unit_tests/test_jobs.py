@@ -89,7 +89,7 @@ def test_auth_and_no_result_sink(setup, image_bytes):
     assert db.xlen("ocr:fake") == 0
 
 
-@pytest.mark.parametrize("change", ["wrong_task_file","removed","wrong_form","preview","image"])
+@pytest.mark.parametrize("change", ["wrong_task_file","removed","wrong_form","preview","image","task_only"])
 def test_delivery(setup, monkeypatch, change, image_bytes):
     app, remote, db = setup
     monkeypatch.setenv("PYRUSOCR_CALLBACK_URL", "https://receiver.example/result")
@@ -104,6 +104,8 @@ def test_delivery(setup, monkeypatch, change, image_bytes):
 
     monkeypatch.setattr(httpx.Client, "post", post)
     body = BODY.copy()
+    if change == "task_only":
+        body = {"task_id": 101}
     if change == "wrong_task_file":
         body["attachment_id"] = 91
     if change == "removed":
@@ -120,8 +122,12 @@ def test_delivery(setup, monkeypatch, change, image_bytes):
             r = c.request("POST",PATH,json=body)
         assert r.status_code == 202 and delivered.wait(3)
         assert events[0]["job_id"] == r.json()["job_id"]
-        assert events[0]["status"] == ("completed" if change in {"image","preview"} else "failed")
+        assert events[0]["status"] == ("completed" if change in {"image","preview","task_only"} else "failed")
         assert db.xlen("ocr:fake") == 0
-    remote.update_fields.assert_not_called()
+    if change == "task_only":
+        assert [c.args[0] for c in remote.download.call_args_list] == [78, 77]
+        remote.update_fields.assert_called_once()
+    else:
+        remote.update_fields.assert_not_called()
     if change in {"wrong_task_file","wrong_form","image"}:
         remote.download.assert_not_called()

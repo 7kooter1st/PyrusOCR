@@ -24,9 +24,9 @@ log = logging.getLogger("uvicorn.error")
 
 class JobRequest(StrictModel):
     task_id: PositiveInt
-    attachment_id: PositiveInt
+    attachment_id: PositiveInt | None = None
     form_id: PositiveInt | None = None
-    mode: Literal["apply", "preview"] = "preview"
+    mode: Literal["apply", "preview"] = "apply"
 
 
 class Receipt(StrictModel):

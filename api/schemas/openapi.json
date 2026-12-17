@@ -1153,8 +1153,15 @@
             "title": "Task Id"
           },
           "attachment_id": {
-            "type": "integer",
-            "exclusiveMinimum": 0.0,
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Attachment Id"
           },
           "form_id": {
@@ -1176,14 +1183,13 @@
               "preview"
             ],
             "title": "Mode",
-            "default": "preview"
+            "default": "apply"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "task_id",
-          "attachment_id"
+          "task_id"
         ],
         "title": "JobRequest"
       },
