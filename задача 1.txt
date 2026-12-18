@@ -1,6 +1,11 @@
-nano .env.pyrus
-
-read -rp 'Pyrus task ID: ' task_id && sudo docker compose run --rm --no-deps --pull never -T -e PYRUS_TASK_ID="$task_id" --entrypoint python qwen -u -c "from autodococr.pyrus_client import PyrusClient,PyrusConfig; from autodococr.pyrus_service import selected_attachments; cfg=PyrusConfig.from_environment(); assert cfg.api_url.rstrip('/')=='https://api.pyrus.com/v4','Check PYRUS_API_URL'; c=PyrusClient(cfg); c.http.event_hooks['response'].append(lambda r: print(r.request.method,'HTTP',r.status_code)); t=c.get_task(); print('TASK MATCH:',t.get('id')==cfg.task_id); print('FILES:',len(selected_attachments(t,cfg)))"
-
-# Only after TASK MATCH: True and when no jobs are running
+# 1. Only when no jobs are running
 sudo docker compose up -d --force-recreate --no-deps --pull never qwen
+
+# 2. Wait for ready (Ctrl+C to stop waiting)
+until curl -fsS --max-time 10 http://127.0.0.1:8002/ready | python3 -c "import sys,json; s=sys.stdin.read(); print(s or 'Waiting for Qwen...'); sys.exit(not s or json.loads(s).get('status')!='ready')"; do sleep 5; done
+
+# 3. Read-only check
+read -rp 'Pyrus task ID: ' task_id && sudo docker compose exec -T -e PYRUS_TASK_ID="$task_id" qwen python -u -c "from autodococr.pyrus_client import PyrusClient,PyrusConfig; from autodococr.pyrus_service import selected_attachments; cfg=PyrusConfig.from_environment(); c=PyrusClient(cfg); c.http.event_hooks['response'].append(lambda r: print(r.request.method,'HTTP',r.status_code)); t=c.get_task(); assert t['id']==cfg.task_id; c.get_form(t['form_id']); files=selected_attachments(t,cfg); print('FILES:',len(files)); [print('FILE',i,'BYTES:',len(c.download(f['id']))) for i,f in enumerate(files,1)]"
+
+# 4. Follow job statuses (Ctrl+C to exit)
+sudo docker compose logs --tail=30 -f qwen | grep --line-buffered -E 'Job |Queue read|Callback delivery'
