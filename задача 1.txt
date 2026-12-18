@@ -24,4 +24,46 @@ try:
 except Exception as e:
     print("ОШИБКА:", type(e).__name__)
     print("Код:", getattr(e, "code", "unknown"))
+PYsudo docker compose exec -T qwen python - <<'PY'
+import os
+import httpx
+import socket
+import ssl
+from autodococr.pyrus_client import PyrusConfig, PyrusClient
+
+cfg = PyrusConfig.from_environment(315633100)
+
+print("=== НАСТРОЙКИ ===")
+print("Access Token:", "SET" if cfg.access_token else "MISSING")
+print("Login:", "SET" if cfg.login else "MISSING")
+print("Security Key:", "SET" if cfg.security_key else "MISSING")
+print("HTTP_PROXY:", "SET" if os.getenv("HTTP_PROXY") else "MISSING")
+print("HTTPS_PROXY:", "SET" if os.getenv("HTTPS_PROXY") else "MISSING")
+
+print("\n=== ПРОВЕРКА PYRUS ===")
+
+def report(response):
+    print("Метод:", response.request.method)
+    print("HTTP статус:", response.status_code)
+    print("Content-Type:", response.headers.get("content-type"))
+
+try:
+    with PyrusClient(cfg) as client:
+        client.http.event_hooks["response"].append(report)
+        task = client.get_task()
+        print("Заявка успешно получена:", task.get("id"))
+
+except Exception as e:
+    print("Ошибка:", type(e).__name__)
+    print("Код:", getattr(e, "code", "unknown"))
+    err = e.__context__
+    while err:
+        print("Причина:", type(err).__name__)
+        if isinstance(err, ssl.SSLCertVerificationError):
+            print("SSL:", err.verify_message)
+        if isinstance(err, socket.gaierror):
+            print("DNS:", err.errno)
+        if isinstance(err, OSError):
+            print("Номер ошибки:", err.errno)
+        err = err.__cause__ or err.__context__
 PY
