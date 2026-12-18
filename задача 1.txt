@@ -1,0 +1,27 @@
+sudo docker compose exec -T qwen python - <<'PY'
+from autodococr.pyrus_client import PyrusClient, PyrusConfig
+from autodococr.pyrus_service import selected_attachments
+
+try:
+    cfg = PyrusConfig.from_environment(315633100)
+
+    with PyrusClient(cfg) as client:
+        print("1. Подключение к Pyrus")
+        task = client.get_task()
+        print("2. Заявка получена:", task.get("id"))
+        print("3. ID формы:", task.get("form_id"))
+
+        form = client.get_form(task["form_id"])
+        print("4. Форма получена")
+
+        files = selected_attachments(task, cfg)
+        print("5. Найдено вложений:", len(files))
+
+        for file in files:
+            data = client.download(file["id"])
+            print("6. Файл скачан, размер:", len(data), "байт")
+
+except Exception as e:
+    print("ОШИБКА:", type(e).__name__)
+    print("Код:", getattr(e, "code", "unknown"))
+PY
