@@ -1,6 +1,21 @@
-# 1. Job times (UTC), status and callback configuration
-sudo docker compose logs --timestamps qwen | grep -E 'Job .* (completed|blocked|failed)|Callback delivery failed' | tail -20
-sudo docker compose exec -T qwen python -c "import os; print('CALLBACK CONFIGURED NOW:',bool(os.getenv('PYRUSOCR_CALLBACK_URL')))"
+# 1. Run in ~/apps/PyrusOCR after the Qwen image is published.
+# In .env.pyrus remove PYRUS_ACCESS_TOKEN and set PYRUS_LOGIN and PYRUS_SECURITY_KEY.
+# Keep PYRUS_PROXY_URL, PYRUS_API_URL=https://api.pyrus.com/v4 and PYRUSOCR_QUEUE_TOKEN.
+# Optional: PYRUSOCR_RESULT_TTL_SECONDS=3600
+# Keep the old image tag for rollback. Set PYRUSOCR_TAG=containers-pyrus-job-results in .env.
+df -h .
+nano .env.pyrus
+nano .env
 
-# 2. Repeat for each task. Values hidden by default. Use y only in a private terminal.
-read -rp 'Task ID: ' task_id && read -rp 'Show private values? [y/N] ' show && sudo docker compose exec -T qwen python -c "import sys,json; from autodococr.pyrus_client import PyrusClient,PyrusConfig; from autodococr.pyrus_mapping import walk_fields; c=PyrusClient(PyrusConfig.from_environment(int(sys.argv[1]))); t=c.get_task(); rows=[x for x in t.get('comments',[]) if x.get('field_updates')]; print('COMMENTS WITH FIELD UPDATES:',len(rows)); fmt=lambda v: json.dumps(v,ensure_ascii=False) if sys.argv[2]=='y' else '[hidden]'; [print(x.get('create_date'), 'author_id=',(x.get('author') or {}).get('id'),'comment_id=',x.get('id'),json.dumps(f.get('name') or f.get('id'),ensure_ascii=False),fmt(f.get('value'))) for x in rows for f,_ in walk_fields(x['field_updates']) if f.get('type')!='title']" "$task_id" "$show"
+# 2. Use only compose.yaml to avoid the old client override.
+sudo docker compose -f compose.yaml pull qwen
+
+# 3. Check automatic login before replacing the running container. No task updates.
+read -rp 'Task ID: ' task_id && sudo docker compose -f compose.yaml run --rm --no-deps --pull never -T -e PYRUS_TASK_ID="$task_id" --entrypoint python qwen -c "from autodococr.jobs import JobRequest; from autodococr.pyrus_client import PyrusClient,PyrusConfig; cfg=PyrusConfig.from_environment(); assert 'save_result' in JobRequest.model_fields,'Old image'; assert cfg.login and cfg.security_key and not cfg.access_token,'Check .env.pyrus'; c=PyrusClient(cfg); print('AUTO LOGIN AND TASK OK:',c.get_task()['id']==cfg.task_id)"
+
+# 4. Only after True and when no jobs are active. Keep queue running.
+sudo docker compose -f compose.yaml up -d --force-recreate --no-deps --pull never qwen
+
+# 5. Repeat after model startup
+curl -sS --max-time 10 http://127.0.0.1:8002/ready; echo
+curl -fsS http://127.0.0.1:8002/openapi.json | python3 -c "import json,sys; print('JOBS API:', '/v1/jobs/{job_id}' in json.load(sys.stdin)['paths'])"

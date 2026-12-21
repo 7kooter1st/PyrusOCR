@@ -306,3 +306,17 @@ def test_process_requires_explicit_configuration(monkeypatch):
     result = api.post('/v1/pyrus/process', json={})
     assert result.status_code == 503
     assert result.json()['error']['code'] == 'pyrus_not_configured'
+
+
+def test_login_without_manual_token(monkeypatch):
+    monkeypatch.delenv("PYRUS_ACCESS_TOKEN", raising=False)
+    monkeypatch.setenv("PYRUS_LOGIN", "user")
+    monkeypatch.setenv("PYRUS_SECURITY_KEY", "key")
+    def handler(request):
+        if request.method == "POST":
+            assert json.loads(request.content) == {"login": "user", "security_key": "key"}
+            return httpx.Response(200, json={"access_token": "temporary"})
+        assert request.headers["Authorization"] == "Bearer temporary"
+        return httpx.Response(200, json={"task": {"id": 42, "fields": []}})
+    with PyrusClient(PyrusConfig.from_environment(42), httpx.MockTransport(handler)) as client:
+        assert client.get_task()["id"] == 42

@@ -131,3 +131,54 @@ def test_delivery(setup, monkeypatch, change, image_bytes):
         remote.update_fields.assert_not_called()
     if change in {"wrong_task_file","wrong_form","image"}:
         remote.download.assert_not_called()
+
+
+@pytest.mark.parametrize("mode,current,write", [
+    ("fill_empty", "ЗАМЕНИТЕ: VIN", False),
+    ("replace_placeholders", " Замените: VIN ", True),
+    ("replace_placeholders", "заменить", True),
+    ("replace_placeholders", "TEST", False),
+    ("replace_placeholders", "заменить после проверки", False),
+    ("overwrite", "old", True),
+    ("overwrite", "XTA210990Y1234567", False),
+])
+def test_saved_report(setup, mode, current, write):
+    app, remote, db = setup
+    remote.get_task.return_value["fields"][0]["value"] = current
+    service = app()
+    with TestClient(service, headers=AUTH) as c:
+        receipt = c.post(PATH, json={**BODY, "save_result": True, "fill_mode": mode}).json()
+    path = "/v1/jobs/" + receipt["job_id"]
+    client = TestClient(service)
+    assert client.get(path).status_code == 401
+    response = client.get(path, headers=AUTH)
+    assert response.headers["cache-control"] == "no-store"
+    result = response.json()["result"]
+    assert result["write_performed"] == write == remote.update_fields.called
+    assert result["files"][0]["result"]["document"]
+    key = service.state.jobs.report_key(receipt["job_id"])
+    assert 0 < db.ttl(key) <= 3600
+    db.delete(key)
+    assert client.get(path, headers=AUTH).status_code == 404
+
+
+def test_preview_report_and_opt_out(setup):
+    app, remote, db = setup
+    service = app()
+    c = TestClient(service, headers=AUTH)
+    for extra in ({"fill_mode": "bad"}, {"save_result": "true"}):
+        assert c.post(PATH, json={**BODY, **extra}).status_code == 422
+    for save, status, fid in [(True, "completed", 77), (True, "failed", 999), (False, None, 77)]:
+        body = {**BODY, "save_result": save, "mode": "preview" if save else "apply", "attachment_id": fid}
+        job = c.post(PATH, json=body).json()["job_id"]
+        url = "/v1/jobs/" + job
+        if save:
+            assert c.get(url).json()["status"] == "queued"
+        _, fields = db.xrange("ocr:fake")[0]
+        db.delete("ocr:fake")
+        service.state.jobs.execute(fields)
+        if save:
+            assert c.get(url).json()["status"] == status
+            remote.update_fields.assert_not_called()
+        else:
+            assert c.get(url).status_code == 404

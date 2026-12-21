@@ -45,7 +45,8 @@ class PyrusClient:
         self.token = config.access_token
         self.api_url = config.api_url.rstrip('/')
         self.files_url = config.files_url.rstrip('/')
-        self.http = httpx.Client(timeout=config.timeout, trust_env=False, transport=transport, follow_redirects=False)
+        self.http = httpx.Client(timeout=config.timeout, proxy=os.getenv("PYRUS_PROXY_URL") or None,
+                                 trust_env=False, transport=transport, follow_redirects=False)
 
     def __enter__(self):
         return self

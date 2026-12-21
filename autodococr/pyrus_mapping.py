@@ -1,5 +1,7 @@
-"""Resolve form fields by code/name and write only empty, unambiguous fields."""
+"""Resolve form fields by code/name and plan unambiguous field updates."""
 import json
+import re
+from typing import Literal
 from pathlib import Path
 from datetime import date
 from .contracts import PipelineError
@@ -65,7 +67,18 @@ def nested_updates(flat, form):
     return {'field_updates': visit(form.get('fields', []))}
 
 
-def plan_updates(task, form, documents, mapping=None):
+FillMode = Literal["fill_empty", "replace_placeholders", "overwrite"]
+PLACEHOLDER = re.compile(r"замен(?:ить|и|ите|ять|яй|яйте)(?:\s*:\s*.*)?", re.I)
+
+
+def writable(value, mode):
+    if empty(value) or mode == "overwrite":
+        return True
+    return (mode == "replace_placeholders" and isinstance(value, str)
+            and bool(PLACEHOLDER.fullmatch(value.strip())))
+
+
+def plan_updates(task, form, documents, mapping=None, *, fill_mode: FillMode = "fill_empty"):
     mapping = mapping or load_mapping()
     if task.get('form_id') != form.get('id'):
         raise PipelineError('form_mismatch', 'Форма не соответствует задаче', 422)
@@ -96,7 +109,7 @@ def plan_updates(task, form, documents, mapping=None):
             if fid not in current:
                 skipped.append({**detail, 'field_id': fid, 'reason': 'current_value_unavailable'})
                 continue
-            if not empty(current[fid]):
+            if not writable(current[fid], fill_mode):
                 skipped.append({**detail, 'field_id': fid, 'reason': 'already_filled'})
                 continue
             if field['type'] == 'text':
@@ -119,6 +132,9 @@ def plan_updates(task, form, documents, mapping=None):
                               'sources': [detail for _, _, detail in readings]})
             continue
         kind, value, _ = readings[0]
+        if current[fid] == value:
+            skipped.append({**readings[0][2], 'field_id': fid, 'reason': 'unchanged'})
+            continue
         flat[fid] = value
         # One physical target appears in at most one request, even if types share it.
         grouped[kind][fid] = value

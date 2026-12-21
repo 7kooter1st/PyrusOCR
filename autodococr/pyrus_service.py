@@ -3,7 +3,7 @@ import io
 import math
 import threading
 from .contracts import FieldState, PipelineError
-from .pyrus_mapping import plan_updates, walk_fields
+from .pyrus_mapping import FillMode, plan_updates, walk_fields
 
 PDF_LOCK = threading.Lock()  # PDFium does not permit concurrent calls.
 
@@ -80,7 +80,7 @@ class PyrusService:
     def __init__(self, client, pipeline, mapping=None):
         self.client, self.pipeline, self.mapping = client, pipeline, mapping
 
-    def process(self, mode='preview', *, attachment_id=None, form_id=None):
+    def process(self, mode='preview', *, attachment_id=None, form_id=None, fill_mode: FillMode = "fill_empty"):
         if mode not in {'preview', 'apply'}:
             raise PipelineError('invalid_mode', 'Режим должен быть preview или apply', 422)
         task = self.client.get_task()
@@ -130,14 +130,16 @@ class PyrusService:
                     a['id'] == attachment_id for a in selected_attachments(task, self.client.config)):
                 raise PipelineError('attachment_changed', 'Вложение удалено до записи', 422)
             form = self.client.get_form(task['form_id'])
-        result = plan_updates(task, form, documents, self.mapping)
-        result.update(mode=mode, files=files, errors=errors)
+        result = plan_updates(task, form, documents, self.mapping, fill_mode=fill_mode)
+        result.update(mode=mode, fill_mode=fill_mode, files=files, errors=errors)
         if not attachments:
             result['errors'].append({'code': 'no_recognition_attachments'})
         # A partial download/OCR run cannot hide an unread conflict in another file.
         if mode == 'apply' and (errors or result['conflicts']):
             result['apply_blocked'] = True
         elif mode == 'apply' and result['combined_request']['json']['field_updates']:
-            self.client.update_fields(result['combined_request']['json'])
+            reply = self.client.update_fields(result['combined_request']['json'])
             result['write_performed'] = True
+            if isinstance(reply, dict) and isinstance(reply.get('comment'), dict):
+                result['comment_id'] = reply['comment'].get('id')
         return result

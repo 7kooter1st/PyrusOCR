@@ -1,4 +1,5 @@
-"""Bounded RAM-only streams. One consumer per model, no result backend."""
+"""Bounded RAM-only streams. One consumer per model, optional expiring job reports."""
+import json
 import logging
 import os
 import secrets
@@ -10,19 +11,21 @@ from urllib.parse import urlsplit
 
 import httpx
 import redis
-from fastapi import APIRouter, Depends, Header
-from pydantic import PositiveInt
+from fastapi import APIRouter, Depends, Header, Response
+from pydantic import PositiveInt, StrictBool
 
 from .contracts import Options, PipelineError
 from .masks import StrictModel
 from .pyrus_client import PyrusClient, PyrusConfig
-from .pyrus_mapping import load_mapping
+from .pyrus_mapping import FillMode, load_mapping
 from .pyrus_service import PyrusService
 
 log = logging.getLogger("uvicorn.error")
 
 
 class JobRequest(StrictModel):
+    save_result: StrictBool = False
+    fill_mode: FillMode = "fill_empty"
     task_id: PositiveInt
     attachment_id: PositiveInt | None = None
     form_id: PositiveInt | None = None
@@ -62,6 +65,9 @@ class JobQueue:
         self.pipeline = WaitingPipeline(pipeline)
         self.factory = factory or PyrusClient
         self.key = os.getenv("PYRUSOCR_QUEUE_KEY", "ocr:" + pipeline.backends[0].name)
+        self.ttl = int(os.getenv("PYRUSOCR_RESULT_TTL_SECONDS", "3600"))
+        if not 1 <= self.ttl <= 86400:
+            raise ValueError("PYRUSOCR_RESULT_TTL_SECONDS must be 1..86400")
         self.limit = int(os.getenv("PYRUSOCR_QUEUE_LIMIT", "100"))
         self.token = os.getenv("PYRUSOCR_QUEUE_TOKEN")
         self.callback = os.getenv("PYRUSOCR_CALLBACK_URL")
@@ -80,6 +86,26 @@ class JobQueue:
         self.router.post("/v1/pyrus/process/async", status_code=202,
                          response_model=Receipt)(self.pyrus)
         self.router.get("/v1/queue/status")(self.status)
+        self.router.get("/v1/jobs/{job_id}")(self.report)
+
+    def report_key(self, job):
+        return f"{self.key}:result:{job}"
+
+    def report(self, job_id: uuid.UUID, response: Response):
+        try:
+            data = self.db.get(self.report_key(job_id))
+        except redis.RedisError:
+            raise PipelineError("queue_unavailable", "Redis недоступен", 503) from None
+        if data is None:
+            raise PipelineError("result_not_found", "Результат отсутствует или истёк", 404)
+        response.headers["Cache-Control"] = "no-store"
+        return json.loads(data)
+
+    def save(self, event):
+        try:
+            self.db.set(self.report_key(event["job_id"]), json.dumps(event, ensure_ascii=False), ex=self.ttl)
+        except (redis.RedisError, TypeError, ValueError):
+            log.error("Result storage failed for job %s", event["job_id"])
 
     def authorize(self, authorization: str = Header("")):
         if self.db is None:
@@ -95,12 +121,12 @@ class JobQueue:
             raise PipelineError("queue_unavailable", "Redis недоступен", 503) from None
 
     def pyrus(self, body: JobRequest):
-        if body.mode == "preview" and not self.callback:
-            raise PipelineError("callback_required", "Для preview требуется получатель", 503)
+        if body.mode == "preview" and not self.callback and not body.save_result:
+            raise PipelineError("callback_required", "Для preview задайте save_result=true или получателя", 503)
         cfg = PyrusConfig.from_environment(body.task_id)
         if not (cfg.access_token or (cfg.login and cfg.security_key)):
             raise PipelineError("pyrus_not_configured", "Требуется авторизация Pyrus", 503)
-        return self.enqueue({"pyrus": body.model_dump_json()})
+        return self.enqueue({"pyrus": body.model_dump_json()}, save=body.save_result)
 
     def image(self, data, options):
         if not self.callback:
@@ -109,7 +135,7 @@ class JobQueue:
             raise PipelineError("empty_file", "Файл пустой", 400)
         return self.enqueue({"image": data, "options": options.model_dump_json()})
 
-    def enqueue(self, fields):
+    def enqueue(self, fields, save=False):
         job = str(uuid.uuid4())
         try:
             for _ in range(10):
@@ -120,6 +146,8 @@ class JobQueue:
                             raise PipelineError("queue_full", "Очередь заполнена", 429)
                         tx.multi()
                         tx.xadd(self.key, {**fields, "job": job})
+                        if save:
+                            tx.set(self.report_key(job), Receipt(job_id=job).model_dump_json(), ex=self.ttl)
                         tx.execute()
                         return Receipt(job_id=job)
                 except redis.WatchError:
@@ -157,14 +185,18 @@ class JobQueue:
                 self.stop.wait(2)
 
     def execute(self, fields):
+        save = False
         event = {"job_id": fields[b"job"].decode(), "status": "completed"}
         try:
             if b"pyrus" in fields:
                 req = JobRequest.model_validate_json(fields[b"pyrus"])
+                save = req.save_result
+                if save:
+                    self.save({"job_id": event["job_id"], "status": "processing"})
                 event.update(task_id=req.task_id, attachment_id=req.attachment_id)
                 with self.factory(PyrusConfig.from_environment(req.task_id)) as client:
                     service = PyrusService(client, self.pipeline, load_mapping(os.getenv("PYRUS_MAPPING_PATH")))
-                    result = service.process(req.mode, attachment_id=req.attachment_id, form_id=req.form_id)
+                    result = service.process(req.mode, attachment_id=req.attachment_id, form_id=req.form_id, fill_mode=req.fill_mode)
                 if result["errors"] or result["conflicts"]:
                     event["status"] = "blocked"
             else:
@@ -175,6 +207,8 @@ class JobQueue:
             event.update(status="failed", error={"code": exc.code})
         except Exception:
             event.update(status="failed", error={"code": "processing_failed"})
+        if save:
+            self.save(event)
         log.info("Job %s %s", event["job_id"], event["status"])
         if self.callback:
             headers = {"Idempotency-Key": event["job_id"]}
