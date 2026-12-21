@@ -1,8 +1,9 @@
-# 1. Run only when no jobs are active
-sudo docker compose up -d --force-recreate --no-deps --pull never qwen
+sudo docker compose --profile qwen ps -a qwen
 
-# 2. Repeat until status is ready
-curl -sS --max-time 10 http://127.0.0.1:8002/ready; echo
+sudo docker compose ps -aq qwen | xargs -r sudo docker inspect --format 'Status={{.State.Status}} OOMKilled={{.State.OOMKilled}} ExitCode={{.State.ExitCode}} Restarts={{.RestartCount}} Started={{.State.StartedAt}}'
 
-# 3. Read-only check
-read -rp 'Pyrus task ID: ' task_id && sudo docker compose exec -T -e PYRUS_TASK_ID="$task_id" qwen python -u -c "from autodococr.pyrus_client import PyrusClient,PyrusConfig; from autodococr.pyrus_service import selected_attachments; cfg=PyrusConfig.from_environment(); c=PyrusClient(cfg); c.http.event_hooks['response'].append(lambda r: print(r.request.method,'HTTP',r.status_code)); t=c.get_task(); assert t['id']==cfg.task_id; c.get_form(t['form_id']); files=selected_attachments(t,cfg); print('FILES:',len(files)); [print('FILE',i,'BYTES:',len(c.download(f['id']))) for i,f in enumerate(files,1)]"
+sudo docker compose logs --tail=50 --timestamps qwen
+
+nvidia-smi --query-gpu=name,memory.used,memory.total,utilization.gpu --format=csv
+
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' http://127.0.0.1:8002/ready
