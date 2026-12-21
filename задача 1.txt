@@ -1,21 +1,5 @@
-# 1. Run in ~/apps/PyrusOCR after the Qwen image is published.
-# In .env.pyrus remove PYRUS_ACCESS_TOKEN and set PYRUS_LOGIN and PYRUS_SECURITY_KEY.
-# Keep PYRUS_PROXY_URL, PYRUS_API_URL=https://api.pyrus.com/v4 and PYRUSOCR_QUEUE_TOKEN.
-# Optional: PYRUSOCR_RESULT_TTL_SECONDS=3600
-# Keep the old image tag for rollback. Set PYRUSOCR_TAG=containers-pyrus-job-results in .env.
-df -h .
-nano .env.pyrus
-nano .env
-
-# 2. Use only compose.yaml to avoid the old client override.
-sudo docker compose -f compose.yaml pull qwen
-
-# 3. Check automatic login before replacing the running container. No task updates.
-read -rp 'Task ID: ' task_id && sudo docker compose -f compose.yaml run --rm --no-deps --pull never -T -e PYRUS_TASK_ID="$task_id" --entrypoint python qwen -c "from autodococr.jobs import JobRequest; from autodococr.pyrus_client import PyrusClient,PyrusConfig; cfg=PyrusConfig.from_environment(); assert 'save_result' in JobRequest.model_fields,'Old image'; assert cfg.login and cfg.security_key and not cfg.access_token,'Check .env.pyrus'; c=PyrusClient(cfg); print('AUTO LOGIN AND TASK OK:',c.get_task()['id']==cfg.task_id)"
-
-# 4. Only after True and when no jobs are active. Keep queue running.
-sudo docker compose -f compose.yaml up -d --force-recreate --no-deps --pull never qwen
-
-# 5. Repeat after model startup
-curl -sS --max-time 10 http://127.0.0.1:8002/ready; echo
-curl -fsS http://127.0.0.1:8002/openapi.json | python3 -c "import json,sys; print('JOBS API:', '/v1/jobs/{job_id}' in json.load(sys.stdin)['paths'])"
+sudo df -h /var/lib/containerd /var/lib/docker "$HOME/apps/PyrusOCR"
+sudo df -i /var/lib/containerd /var/lib/docker
+sudo docker system df -v
+sudo docker ps -a --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}'
+sudo docker image ls --format 'table {{.Repository}}\t{{.Tag}}\t{{.ID}}\t{{.Size}}'
