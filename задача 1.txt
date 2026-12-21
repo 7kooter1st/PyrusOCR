@@ -1,8 +1,6 @@
-# 1. Read-only check
-read -rp 'Pyrus task ID: ' task_id && sudo docker compose exec -T -e PYRUS_TASK_ID="$task_id" qwen python -u -c "from autodococr.pyrus_client import PyrusClient,PyrusConfig; from autodococr.pyrus_service import selected_attachments; cfg=PyrusConfig.from_environment(); c=PyrusClient(cfg); c.http.event_hooks['response'].append(lambda r: print(r.request.method,'HTTP',r.status_code)); t=c.get_task(); assert t['id']==cfg.task_id; c.get_form(t['form_id']); files=selected_attachments(t,cfg); print('FILES:',len(files)); [print('FILE',i,'BYTES:',len(c.download(f['id']))) for i,f in enumerate(files,1)]"
+# 1. Job times (UTC), status and callback configuration
+sudo docker compose logs --timestamps qwen | grep -E 'Job .* (completed|blocked|failed)|Callback delivery failed' | tail -20
+sudo docker compose exec -T qwen python -c "import os; print('CALLBACK CONFIGURED NOW:',bool(os.getenv('PYRUSOCR_CALLBACK_URL')))"
 
-# 2. Run before sending the Postman request. Ctrl+C to stop.
-sudo docker compose logs --since=1m -f qwen | grep --line-buffered -E 'Job |Queue read|Callback delivery|ERROR'
-
-# 3. Optional second terminal. Ctrl+C to stop.
-nvidia-smi --query-gpu=timestamp,memory.used,utilization.gpu --format=csv -l 1
+# 2. Repeat for each task. Values hidden by default. Use y only in a private terminal.
+read -rp 'Task ID: ' task_id && read -rp 'Show private values? [y/N] ' show && sudo docker compose exec -T qwen python -c "import sys,json; from autodococr.pyrus_client import PyrusClient,PyrusConfig; from autodococr.pyrus_mapping import walk_fields; c=PyrusClient(PyrusConfig.from_environment(int(sys.argv[1]))); t=c.get_task(); rows=[x for x in t.get('comments',[]) if x.get('field_updates')]; print('COMMENTS WITH FIELD UPDATES:',len(rows)); fmt=lambda v: json.dumps(v,ensure_ascii=False) if sys.argv[2]=='y' else '[hidden]'; [print(x.get('create_date'), 'author_id=',(x.get('author') or {}).get('id'),'comment_id=',x.get('id'),json.dumps(f.get('name') or f.get('id'),ensure_ascii=False),fmt(f.get('value'))) for x in rows for f,_ in walk_fields(x['field_updates']) if f.get('type')!='title']" "$task_id" "$show"
