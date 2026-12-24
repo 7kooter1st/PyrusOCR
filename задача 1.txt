@@ -1,23 +1,5 @@
-# Run in Bash, one block at a time. Edit the path if necessary.
-cd ~/apps/PyrusOCR
-src=autodococr/model_runtime.py
-grep -A 4 '^PROMPT' "$src"
+# Read-only. Check prompt and OSD threshold in the current container.
+sudo docker exec pyrusocr-qwen-1 python -c "from autodococr.model_runtime import PROMPT; import inspect,autodococr.orientation as o; print(PROMPT[:500]); print([l.strip() for l in inspect.getsource(o.correct_orientation).splitlines() if 'float(confidence' in l])"
 
-# Only if the above shows your new prompt. Wait for active jobs to finish.
-start_pyrus_prompt() (
-set -eu
-test -s "$src"
-python3 -m py_compile "$src"
-printf 'services:\n  qwen:\n    volumes:\n      - ./%s:/app/autodococr/model_runtime.py:ro\n' "$src" > compose.prompt-test.yaml
-dc=(sudo docker compose -f compose.yaml -f compose.qwen-57cde93.yaml)
-if [ -f compose.osd3.yaml ]; then dc+=(-f compose.osd3.yaml); fi
-dc+=(-f compose.prompt-test.yaml)
-"${dc[@]}" config --quiet
-sudo docker start pyrusocr-queue-1
-"${dc[@]}" up -d --force-recreate --no-deps --no-build --pull never qwen
-"${dc[@]}" exec -T qwen python -c "from autodococr.model_runtime import PROMPT; print(PROMPT[:350])"
-)
-start_pyrus_prompt
-
-# Repeat after startup
-curl -sS --max-time 10 http://127.0.0.1:8002/ready; echo
+# Paste the job UUID returned by Postman. No document values or credentials printed.
+read -rp 'Job ID: ' job && sudo docker exec pyrusocr-qwen-1 python -c "import os,sys,uuid,httpx; u='http://127.0.0.1:8000/v1/jobs/'+str(uuid.UUID(sys.argv[1])); resp=httpx.get(u,headers={'Authorization':'Bearer '+os.environ['PYRUSOCR_QUEUE_TOKEN']},trust_env=False); print('HTTP',resp.status_code); j=resp.json(); r=j.get('result',{}); print('JOB',j.get('status'),j.get('error',{}).get('code'),'MODE',r.get('mode'),r.get('fill_mode'),'WRITE',r.get('write_performed')); [print('FILE',i,'TYPE',f.get('document_type'),'ISSUES',f.get('issues'),'FIELDS',[(k,v.get('status')) for k,v in (f.get('result',{}).get('document_field_status') or {}).items() if v.get('status')!='unknown']) for i,f in enumerate(r.get('files',[]),1)]; print('SKIPPED',[(s.get('source'),s.get('reason')) for s in r.get('skipped',[])],'ERRORS',[e.get('code') for e in r.get('errors',[])],'CONFLICTS',len(r.get('conflicts',[])))" "$job"
