@@ -1,67 +1,32 @@
-# 1. Bash. Copy through prepare_direct. Running services are not stopped.
-prepare_direct() (
-set -euo pipefail
-cd "$HOME/apps/PyrusOCR"
-test -f compose.yaml && test -f .env.pyrus || { echo CHECK_PROJECT_FILES; exit 1; }
-df -h .
-base=pyrusocr-qwen-local:57cde93
-sha=575956eb7769f86720f5963597e6a74f4e2072dc
-addon=ghcr.io/7kooter1st/pyrusocr-direct:sha-$sha
-sudo docker image inspect "$base" --format '{{.Id}}'
-sudo docker image inspect "$addon" >/dev/null 2>&1 || sudo docker pull "$addon"
-test "$(sudo docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$addon")" = "$sha"
-sudo docker build --pull=false --network none --build-arg DIRECT="$addon" --build-arg BASE="$base" -t pyrusocr-qwen-local:direct-575956e - <<'DOCKER'
-ARG BASE=pyrusocr-qwen-local:57cde93
-ARG DIRECT
-FROM ${DIRECT} AS update
-FROM ${BASE}
-COPY --from=update /opt/ocr /opt/ocr
-COPY --from=update /app/ /app/
-ENV PYTHONPATH=/opt/ocr PYRUSOCR_ORIENTATION=paddle PYRUSOCR_DIRECT_JSON=true
-RUN python -m pip check && python -c "from autodococr.paddle_orientation import angle, Image; from autodococr.direct import read_page; angle(Image.new('RGB',(256,256)))"
-DOCKER
-cat > compose.direct-575956e.yaml <<'YAML'
-services:
-  qwen:
-    image: pyrusocr-qwen-local:direct-575956e
-    environment:
-      PYRUSOCR_QWEN_8BIT: "true"
-      PYRUSOCR_QWEN_MAX_PIXELS: "1048576"
-      PYRUSOCR_STRUCTURED_EXTRACTION: "true"
-      PYRUSOCR_DIRECT_JSON: "true"
-      PYRUSOCR_ORIENTATION: paddle
-YAML
-dc=(sudo docker compose -f compose.yaml -f compose.direct-575956e.yaml)
-"${dc[@]}" config --quiet
-"${dc[@]}" run --rm --no-deps --pull never -T --entrypoint python qwen -c "from autodococr.resident_app import settings_from_environment; from autodococr.paddle_orientation import angle,Image; import os; b=settings_from_environment().build_pipeline().backends[0]; assert b.direct and b.qwen_8bit and os.getenv('PYRUSOCR_ORIENTATION')=='paddle'; angle(Image.new('RGB',(256,256))); print('BUILD_OK')"
-)
-prepare_direct
+# 1. Run separately. Enter task ID and PDF attachment ID separated by a space.
+read -rp 'Task ID and PDF attachment ID: ' task fid
 
-# 2. Only after BUILD_OK. Stop sending requests and wait for active jobs to finish.
-start_direct() (
-set -eu
-cd "$HOME/apps/PyrusOCR"
-dc=(sudo docker compose -f compose.yaml -f compose.direct-575956e.yaml)
-"${dc[@]}" start queue
-"${dc[@]}" run --rm --no-deps --pull never -T --entrypoint python qwen -c "import os,redis; assert redis.Redis.from_url(os.environ['PYRUSOCR_REDIS_URL']).xlen(os.getenv('PYRUSOCR_QUEUE_KEY','ocr:qwen'))==0,'Queue not empty'"
-read -rp 'No active jobs, restart Qwen now? Type YES: ' ok
-test "$ok" = YES
-"${dc[@]}" up -d --force-recreate --no-deps --no-build --pull never qwen
-for i in {1..80}; do
-  if curl -fs --max-time 5 http://127.0.0.1:8002/ready; then
-    echo
-    "${dc[@]}" logs --tail=30 qwen | grep -F 'Direct JSON: True, orientation: paddle'
-    echo DIRECT_READY
-    exit 0
-  fi
-  sleep 15
-done
-echo CHECK_LOGS
-"${dc[@]}" logs --tail=20 qwen
-exit 1
-)
-start_direct
-
-# 3. Diagnostics if needed
-sudo docker logs --tail=20 pyrusocr-qwen-1
-nvidia-smi
+# 2. Paste through PY. Wait for both pages. No Pyrus writes.
+sudo docker exec -i pyrusocr-qwen-1 python -u - "$task" "$fid" <<'PY'
+import io, sys, httpx
+from PIL import Image
+from autodococr.pyrus_client import PyrusClient, PyrusConfig
+from autodococr.pyrus_service import selected_attachments, document_pages
+from autodococr.paddle_orientation import angle
+cfg = PyrusConfig.from_environment(int(sys.argv[1]))
+fid = int(sys.argv[2])
+with PyrusClient(cfg) as c:
+    if fid not in [f['id'] for f in selected_attachments(c.get_task(), cfg)]:
+        sys.exit('PDF not in task')
+    data = c.download(fid)
+if not data.startswith(b'%PDF'):
+    sys.exit('Expected PDF')
+with httpx.Client(timeout=1800, trust_env=False) as api:
+    for n, raw in enumerate(document_pages(data), 1):
+        with Image.open(io.BytesIO(raw)) as im:
+            print('PAGE', n, 'PADDLE correction clockwise', (-angle(im)) % 360, 'START')
+        r = api.post('http://127.0.0.1:8000/v1/recognize', files={'file':('page.png', raw, 'image/png')})
+        print('PAGE', n, 'HTTP', r.status_code)
+        if r.status_code != 200:
+            continue
+        j = r.json()
+        print('TYPE',j['document_type'],'STATUS',j['status'],'SECONDS',round(j['duration_ms']/1000))
+        print('ISSUES',[x['code'] for x in j['issues']])
+        print('EXTRACTED',[k for k,v in j['document_field_status'].items() if v['status']=='extracted'])
+print('DONE')
+PY
