@@ -63,19 +63,23 @@ def _load_qwen(torch, model_path, qwen_8bit, qwen_max_pixels, num_predict):
         model_path, dtype="auto" if torch.cuda.is_bf16_supported() else torch.float16, device_map={"": 0}, local_files_only=True,
         **placement).eval()
 
-    def generate(content):
+    def generate(content, limit=num_predict):
         messages = [{"role": "user", "content": content}]
         with torch.inference_mode():
             inputs = processor.apply_chat_template(
                 messages, tokenize=True, add_generation_prompt=True,
                 return_dict=True, return_tensors="pt").to(model.device)
-            generated = model.generate(**inputs, max_new_tokens=num_predict, do_sample=False)
+            generated = model.generate(**inputs, max_new_tokens=min(num_predict, limit), do_sample=False)
             trimmed = [out[len(src):] for src, out in zip(inputs.input_ids, generated)]
             return processor.batch_decode(
                 trimmed, skip_special_tokens=True, clean_up_tokenization_spaces=False)[0]
     def recognize(image, output):
         return generate([{"type": "image", "image": str(image)},
                          {"type": "text", "text": PROMPT}])
+    def query(image, prompt, limit):
+        return generate([{"type": "image", "image": str(image)},
+                         {"type": "text", "text": prompt}], limit)
+    recognize.query = query
     recognize.structure = lambda prompt, image, output: generate([
         {"type": "text", "text": prompt}])
     return recognize

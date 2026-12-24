@@ -1,5 +1,6 @@
 """A model loaded once per API process, with disposable request artifacts."""
 import gc
+import os
 import logging
 import sys
 import tempfile
@@ -25,6 +26,8 @@ class ResidentAdapter:
         self.qwen_max_pixels = qwen_max_pixels
         self.num_predict = num_predict
         self.structured_extraction = structured_extraction
+        self.direct = (kind == "qwen" and structured_extraction
+                       and os.getenv("PYRUSOCR_DIRECT_JSON", "false").lower() == "true")
         self._loader = loader
         self._recognize = None
         self._lock = threading.Lock()
@@ -50,9 +53,11 @@ class ResidentAdapter:
                     raise ValueError("Invalid runtime")
             except Exception:
                 raise RuntimeError("Model initialization failed: " + self.kind) from None
+            logger.info("Direct JSON: %s, orientation: %s", self.direct,
+                        os.getenv("PYRUSOCR_ORIENTATION", "osd"))
             logger.info("Model loaded and ready: %s", self.kind)
 
-    def recognize(self, image):
+    def recognize(self, image, *, hint=None):
         with self._lock:
             if not self.ready:
                 raise BackendError("Model is not ready: " + self.kind)
@@ -62,6 +67,10 @@ class ResidentAdapter:
                     image_path.write_bytes(image)
                     output = Path(tmp) / "output"
                     output.mkdir()
+                    if self.direct:
+                        from .direct import read_page
+                        return read_page(lambda prompt, limit: self._recognize.query(
+                            image_path, prompt, limit), hint)
                     text = self._recognize(image_path, output)
                     if not isinstance(text, str) or not text.strip():
                         raise ValueError("Empty recognition")

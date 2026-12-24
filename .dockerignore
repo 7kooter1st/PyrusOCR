@@ -16,3 +16,4 @@
 !docker/Dockerfile.qwen
 !docker/healthcheck.py
 !docker/Dockerfile.redis
+!docker/Dockerfile.direct

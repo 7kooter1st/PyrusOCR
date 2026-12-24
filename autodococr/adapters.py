@@ -14,6 +14,8 @@ class OCRResult:
     fields: dict[str, str | None] = field(default_factory=dict)
     document_type: str | None = None
     structuring_failed: bool = False
+    direct: bool = False
+    pages: tuple["OCRResult", ...] = ()
 
 class BackendError(Exception):
     pass

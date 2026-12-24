@@ -57,12 +57,9 @@ class Pipeline:
                 types = {classify(result) for result in results} - {'unknown'}
                 if len(types) > 1:
                     raise PipelineError('mixed_document_pdf', 'В одном вложении обнаружены разные типы документов; разделите файл', 422)
-                # Repeated structured readings become repeated labelled observations,
-                # so reconciliation detects differences between pages.
-                text = '\n'.join(result.text + '\n' + '\n'.join(
-                    f'{key}: {value}' for key, value in result.fields.items() if value is not None)
-                    for result in results)
-                return OCRResult(text=text, document_type=next(iter(types), None),
+                if any(r.direct and classify(r) == "unknown" for r in results):
+                    raise PipelineError("unsupported_document", "Не определён тип страницы PDF", 422)
+                return OCRResult(pages=tuple(results), document_type=next(iter(types), None),
                                  structuring_failed=any(r.structuring_failed for r in results))
         combined = PreparedImage(b'', prepared[0].width, prepared[0].height,
                                  list(dict.fromkeys(w for image in prepared for w in image.warnings)))
@@ -85,7 +82,10 @@ class Pipeline:
         for backend in (backends or self.backends)[:self.max_attempts]:
             attempts.append(backend.name)
             try:
-                result = backend.recognize(image.data)
+                if options.document_type and getattr(backend, "direct", False):
+                    result = backend.recognize(image.data, hint=options.document_type)
+                else:
+                    result = backend.recognize(image.data)
             except BackendError:
                 issues.append(Issue(code="backend_failed", message="Ошибка модели " + backend.name))
                 continue

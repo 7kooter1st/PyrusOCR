@@ -1,4 +1,5 @@
 """Use Tesseract script/orientation detection without retaining input documents."""
+import os
 import re
 import shutil
 import subprocess
@@ -27,6 +28,20 @@ def deskew(image):
 
 
 def correct_orientation(image):
+    if os.getenv("PYRUSOCR_ORIENTATION") == "paddle":
+        from .paddle_orientation import angle
+        try:
+            rotation = angle(image)
+        except Exception:
+            corrected, warnings = osd(image)
+            return corrected, ["paddle_fallback", *warnings]
+        if rotation:
+            return image.rotate(rotation, expand=True), ["orientation_corrected"]
+        return image, []
+    return osd(image)
+
+
+def osd(image):
     executable = shutil.which("tesseract")
     if not executable:
         return image, ["orientation_unavailable"]

@@ -19,12 +19,17 @@ RUN python -m pip install torch==2.11.0 torchvision==0.26.0 --index-url https://
     && python -m pip install -r requirements/container-qwen.txt \
     && python -m pip check \
     && python -c "import torch, torchvision, bitsandbytes; from transformers import Qwen3VLForConditionalGeneration, AutoProcessor"
+# NumPy, packaging and sympy are already supplied by the CUDA image.
+RUN python -m pip install --no-cache-dir --no-deps --target /opt/ocr onnxruntime==1.24.4 flatbuffers==25.12.19 protobuf==6.33.5
+ADD --chmod=0644 --checksum=sha256:af9a0a4f317ff0709ce752067807f819cb15d883f8ecad89f28df1c6ee2d9c92 https://huggingface.co/PaddlePaddle/PP-LCNet_x1_0_doc_ori_onnx/resolve/7330ab7039123e46af2dc03154b9969aa412c61d/inference.onnx /opt/ocr/ori.onnx
+ENV PYTHONPATH=/opt/ocr PYRUSOCR_ORIENTATION=paddle PYRUSOCR_DIRECT_JSON=true
 COPY autodococr/ ./autodococr/
 COPY api/pyrus/field_mapping.json ./api/pyrus/field_mapping.json
 COPY docker/healthcheck.py ./docker/healthcheck.py
 RUN python -c "from autodococr.resident_app import settings_from_environment; settings_from_environment().build_pipeline()"
 RUN groupadd --gid 10001 app && useradd --uid 10001 --gid app --no-create-home app
 USER 10001:10001
+RUN python -m pip check && python -c "from autodococr.paddle_orientation import angle, Image; from autodococr.direct import read_page; angle(Image.new('RGB',(256,256)))"
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15m --retries=3 \
     CMD ["python", "/app/docker/healthcheck.py"]
