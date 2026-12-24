@@ -1,10 +1,10 @@
 # 1. Run separately. Requires a maintenance window, idle queue and no active job.
 cd ~/apps/PyrusOCR
-read -rp 'Task ID and PDF ID and passport image ID: ' task file_id passport_id
+read -rp 'Task ID and PDF ID: ' task file_id
 
-# 2. Paste through the last line run_def_tests. Keep SSH open.
-run_def_tests() (
-set -eu
+# 2. Paste through the last line run_de_tests. Keep SSH open.
+run_de_tests() (
+set -euo pipefail
 dc=(sudo docker compose -f compose.yaml -f compose.qwen-57cde93.yaml)
 if [ -f compose.osd3.yaml ]; then dc+=(-f compose.osd3.yaml); fi
 if [ -f compose.prompt-test.yaml ]; then dc+=(-f compose.prompt-test.yaml); fi
@@ -13,8 +13,10 @@ sudo docker exec pyrusocr-qwen-1 python -c "import os,redis; assert redis.Redis.
 read -rp 'Stop Qwen API for this test? Type YES: ' ok
 [ "$ok" = YES ] || exit 1
 trap 'sudo docker start pyrusocr-qwen-1 || echo RESTART_REQUIRED' EXIT
+log=$(mktemp "$HOME/apps/PyrusOCR/ocr-DE-XXXXXX.log")
+echo "LOG: $log"
 sudo docker stop -t 120 pyrusocr-qwen-1
-"${dc[@]}" run --rm --no-deps --pull never -T --entrypoint python qwen -u - "$task" "$file_id" "$passport_id" <<'PY'
+"${dc[@]}" run --rm --no-deps --pull never -T --entrypoint python qwen -u - "$task" "$file_id" <<'PY' | tee "$log"
 import io, sys, time, httpx
 from PIL import Image
 from autodococr.pyrus_client import PyrusConfig, PyrusClient
@@ -22,15 +24,15 @@ from autodococr.pyrus_service import selected_attachments, document_pages
 from autodococr.images import ImagePreprocessor
 cfg = PyrusConfig.from_environment(int(sys.argv[1]))
 fid = int(sys.argv[2])
-pid=int(sys.argv[3])
+
 with PyrusClient(cfg) as client:
     ids={f['id'] for f in selected_attachments(client.get_task(),cfg)}
-    if fid==pid or not {fid,pid} <= ids:
+    if fid not in ids:
         sys.exit('Check attachment IDs')
     data=client.download(fid)
-    passport=client.download(pid)
-if not data.startswith(b'%PDF') or passport.startswith(b'%PDF'):
-    sys.exit('Expected PDF then passport image')
+
+if not data.startswith(b'%PDF'):
+    sys.exit('Expected PDF')
 pages=document_pages(data)
 try:
     first,second=next(pages),next(pages)
@@ -99,7 +101,7 @@ def test(label,raw,prompt,kind):
     else:
         for k in ['series','number','subdivision_code']:
             print(k,'digits',sum(x.isdigit() for x in fields.get(k,'')))
-for args in [('D',first,pts_prompt,'pts'),('E1',first,angle_prompt,'angle'),('E2',second,angle_prompt,'angle'),('F',passport,passport_prompt,'passport')]:
+for args in [('D',first,pts_prompt,'pts'),('E1',first,angle_prompt,'angle'),('E2',second,angle_prompt,'angle')]:
     print('START',args[0])
     try:
         test(*args)
@@ -108,8 +110,11 @@ for args in [('D',first,pts_prompt,'pts'),('E1',first,angle_prompt,'angle'),('E2
     gc.collect()
     torch.cuda.empty_cache()
 PY
+echo 'RESULTS'
+cat "$log"
+echo "LOG: $log"
 )
-run_def_tests
+run_de_tests
 
 # Recovery only if needed
 # sudo docker start pyrusocr-qwen-1
