@@ -1,29 +1,30 @@
-# 1. Bash. Copy through prepare_direct. Running services are not stopped.
-prepare_direct() (
+# 1. Bash. Paste through prepare_local. No downloads or restarts.
+prepare_local() (
 set -euo pipefail
 cd "$HOME/apps/PyrusOCR"
-test -f compose.yaml && test -f compose.qwen-57cde93.yaml || exit 1
-df -h .
-base=pyrusocr-qwen-local:57cde93
+test -f compose.yaml
+test -f .env.pyrus
 sha=575956eb7769f86720f5963597e6a74f4e2072dc
-addon=ghcr.io/7kooter1st/pyrusocr-direct:sha-$sha
-sudo docker image inspect "$base" --format '{{.Id}}'
-sudo docker pull "$addon"
-test "$(sudo docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$addon")" = "$sha"
-sudo docker build --pull=false --network none --build-arg DIRECT="$addon" --build-arg BASE="$base" -t pyrusocr-qwen-local:direct-575956e - <<'DOCKER'
-ARG BASE=pyrusocr-qwen-local:57cde93
-ARG DIRECT
-FROM ${DIRECT} AS update
-FROM ${BASE}
-COPY --from=update /opt/ocr /opt/ocr
-COPY --from=update /app/ /app/
-ENV PYTHONPATH=/opt/ocr PYRUSOCR_ORIENTATION=paddle PYRUSOCR_DIRECT_JSON=true
-RUN python -m pip check && python -c "from autodococr.paddle_orientation import angle, Image; from autodococr.direct import read_page; angle(Image.new('RGB',(256,256)))"
-DOCKER
-cat > compose.direct-575956e.yaml <<'YAML'
+find_local() {
+  local ref
+  for ref in "ghcr.io/7kooter1st/pyrusocr-$1:sha-$sha" "ghcr.io/7kooter1st/pyrusocr-$1:containers-direct-json-paddle" ; do
+    if [ "$(sudo docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$ref" 2>/dev/null)" = "$sha" ]; then
+      echo "$ref"
+      return 0
+    fi
+  done
+  echo "MISSING_LOCAL_IMAGE $1" >&2
+  return 1
+}
+sudo docker image ls --format '{{.Repository}}:{{.Tag}}' | grep pyrusocr || true
+qwen=$(find_local qwen)
+redis=$(find_local redis)
+cat > compose.deploy-575956e.yaml <<YAML
 services:
+  queue:
+    image: $redis
   qwen:
-    image: pyrusocr-qwen-local:direct-575956e
+    image: $qwen
     environment:
       PYRUSOCR_QWEN_8BIT: "true"
       PYRUSOCR_QWEN_MAX_PIXELS: "1048576"
@@ -31,46 +32,39 @@ services:
       PYRUSOCR_DIRECT_JSON: "true"
       PYRUSOCR_ORIENTATION: paddle
 YAML
-dc=(sudo docker compose -f compose.yaml -f compose.direct-575956e.yaml)
-"${dc[@]}" config --quiet
-"${dc[@]}" run --rm --no-deps --pull never -T --entrypoint python qwen -c "from autodococr.resident_app import settings_from_environment; from autodococr.paddle_orientation import angle,Image; import os; b=settings_from_environment().build_pipeline().backends[0]; assert b.direct and b.qwen_8bit and os.getenv('PYRUSOCR_ORIENTATION')=='paddle'; angle(Image.new('RGB',(256,256))); print('BUILD_OK')"
+dc=(sudo docker compose -f compose.yaml -f compose.deploy-575956e.yaml --profile qwen)
+"${dc[@]}" config --images
+"${dc[@]}" run --rm --no-deps --pull never -T --entrypoint python qwen -c "from autodococr.resident_app import settings_from_environment; from autodococr.paddle_orientation import angle,Image; import os,torch; b=settings_from_environment().build_pipeline().backends[0]; assert b.direct and b.qwen_8bit and os.path.isfile('/models/config.json') and torch.cuda.is_available(); angle(Image.new('RGB',(256,256))); print('DEPLOY_OK')"
 )
-prepare_direct
+prepare_local
 
-# 2. Only after BUILD_OK. Stop sending requests and wait for active jobs to finish.
-start_direct() (
-set -eu
+# 2. Only after DEPLOY_OK. Pause new requests and wait for all active jobs.
+deploy_local() (
+set -euo pipefail
 cd "$HOME/apps/PyrusOCR"
-dc=(sudo docker compose -f compose.yaml -f compose.direct-575956e.yaml)
-sudo docker exec pyrusocr-qwen-1 python -c "import os,redis; assert redis.Redis.from_url(os.environ['PYRUSOCR_REDIS_URL']).xlen(os.getenv('PYRUSOCR_QUEUE_KEY','ocr:qwen'))==0,'Queue not empty'"
-read -rp 'No active jobs, restart Qwen now? Type YES: ' ok
+dc=(sudo docker compose -f compose.yaml -f compose.deploy-575956e.yaml --profile qwen)
+read -rp 'All jobs finished, restart Qwen? Type YES: ' ok
 test "$ok" = YES
-"${dc[@]}" up -d --force-recreate --no-deps --no-build --pull never qwen
+"${dc[@]}" up -d --no-recreate --no-build --pull never queue
+for i in {1..30}; do sudo docker exec pyrusocr-queue-1 redis-cli ping 2>/dev/null | grep -q PONG && break; sleep 1; done
+"${dc[@]}" run --rm --no-deps --pull never -T --entrypoint python qwen -c "import os,redis; db=redis.Redis.from_url(os.environ['PYRUSOCR_REDIS_URL']); assert db.xlen(os.getenv('PYRUSOCR_QUEUE_KEY','ocr:qwen'))==0,'Queue not empty'"
+"${dc[@]}" up -d --no-deps --force-recreate --no-build --pull never qwen
 for i in {1..80}; do
   if curl -fs --max-time 5 http://127.0.0.1:8002/ready; then
     echo
-    "${dc[@]}" logs --tail=30 qwen | grep -F 'Direct JSON: True, orientation: paddle'
+    "${dc[@]}" logs --tail=40 qwen | grep -F 'Direct JSON: True, orientation: paddle'
     echo DIRECT_READY
     exit 0
   fi
   sleep 15
 done
-echo CHECK_LOGS
-"${dc[@]}" logs --tail=20 qwen
+"${dc[@]}" logs --tail=25 qwen
 exit 1
 )
-start_direct
+deploy_local
 
-# 3. Diagnostics if needed
+# 3. Diagnostics
+cd "$HOME/apps/PyrusOCR"
+sudo docker compose -f compose.yaml -f compose.deploy-575956e.yaml --profile qwen ps -a
 sudo docker logs --tail=20 pyrusocr-qwen-1
 nvidia-smi
-
-# 4. Rollback ONLY if needed. Leave this block alone after a successful install.
-rollback_direct() (
-set -eu
-cd "$HOME/apps/PyrusOCR"
-read -rp 'No active jobs and revert to 57cde93? Type ROLLBACK: ' ok
-test "$ok" = ROLLBACK
-sudo docker compose -f compose.yaml -f compose.qwen-57cde93.yaml up -d --force-recreate --no-deps --no-build --pull never qwen
-)
-rollback_direct
