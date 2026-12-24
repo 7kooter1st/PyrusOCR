@@ -47,7 +47,8 @@ class ImagePreprocessor:
         if min(image.size) < 400:
             signals.append("low_resolution")
         gray = ImageOps.grayscale(image)
-        if ImageStat.Stat(gray).stddev[0] < 8:
+        # Flat PDF pages can yield a slightly negative variance from rounding.
+        if ImageStat.Stat(gray).var[0] < 8 ** 2:
             signals.append("low_contrast")
         out = io.BytesIO()
         image.save(out, format="PNG")

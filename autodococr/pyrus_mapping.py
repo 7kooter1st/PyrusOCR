@@ -94,6 +94,7 @@ def plan_updates(task, form, documents, mapping=None, *, fill_mode: FillMode = "
         rules = mapping['documents'].get(kind, {})
         for source, value in document['fields'].items():
             detail = {'document_index': document_index, 'document_type': kind, 'source': source}
+            detail.update({k: document[k] for k in ("attachment_id", "page") if k in document})
             if empty(value):
                 continue
             selector = rules.get(source)

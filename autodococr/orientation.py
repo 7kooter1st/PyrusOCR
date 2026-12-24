@@ -1,4 +1,5 @@
 """Use Tesseract script/orientation detection without retaining input documents."""
+from contextvars import ContextVar
 import os
 import re
 import shutil
@@ -6,6 +7,15 @@ import subprocess
 import tempfile
 from pathlib import Path
 from PIL import Image, ImageOps
+
+
+page_trace = ContextVar("page_trace", default=None)
+
+
+def record_rotation(degrees):
+    page = page_trace.get()
+    if page is not None:
+        page["rotation_clockwise"] = degrees
 
 
 def deskew(image):
@@ -35,6 +45,7 @@ def correct_orientation(image):
         except Exception:
             corrected, warnings = osd(image)
             return corrected, ["paddle_fallback", *warnings]
+        record_rotation((-rotation) % 360)
         if rotation:
             return image.rotate(rotation, expand=True), ["orientation_corrected"]
         return image, []
@@ -62,6 +73,7 @@ def osd(image):
     if result.returncode or not angle or not confidence or float(confidence[1]) < 5:
         return image, ["orientation_uncertain"]
     rotation = int(angle[1])
+    record_rotation(rotation)
     if rotation:
         return image.rotate(-rotation, expand=True), ["orientation_corrected"]
     return image, []

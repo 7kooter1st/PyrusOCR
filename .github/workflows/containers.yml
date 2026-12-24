@@ -46,7 +46,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Free runner space for CUDA dependencies
-        if: matrix.model != 'redis'
+        if: matrix.model == 'qwen' || matrix.model == 'deepseek'
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
           df -h /

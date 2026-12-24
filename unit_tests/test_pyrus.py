@@ -320,3 +320,81 @@ def test_login_without_manual_token(monkeypatch):
         return httpx.Response(200, json={"task": {"id": 42, "fields": []}})
     with PyrusClient(PyrusConfig.from_environment(42), httpx.MockTransport(handler)) as client:
         assert client.get_task()["id"] == 42
+
+
+def page_service(form, monkeypatch, *results):
+    from unittest.mock import Mock
+    image = Image.new("RGB", (410, 600), "white")
+    buf = io.BytesIO()
+    image.save(buf, format="PDF", save_all=True, append_images=[image] * (len(results)-1))
+    client = service_client(form, buf.getvalue())
+    backend = Mock()
+    backend.name = "qwen"
+    backend.recognize.side_effect = results
+    monkeypatch.setenv("PYRUSOCR_ORIENTATION", "paddle")
+    monkeypatch.setattr("autodococr.paddle_orientation.angle", lambda im: 270)
+    monkeypatch.setattr("autodococr.images.deskew", lambda im: (im, []))
+    return PyrusService(client, Pipeline([backend]))
+
+
+def test_pts_and_empty_epts(form, monkeypatch):
+    from autodococr.masks import DOCUMENT_FIELDS
+    fields = {k: "2020-01-02" if k.endswith("_date") else "TEXT"
+              for k in list(DOCUMENT_FIELDS["pts"])[:33]}
+    fields.update(vin_pin="ABC1234", manufacture_year="2020", engine_power_kw="100",
+                  engine_power_hp="136", engine_displacement_cm3="1800",
+                  max_permissible_mass_kg="2000", curb_mass_kg="1400")
+    service = page_service(form, monkeypatch, OCRResult(document_type="pts", fields=fields),
+                           OCRResult(document_type="epts"))
+    report = service.process("apply")
+    assert report["write_performed"] and report["partial"]
+    assert flattened(service.client.writes[0])[314] == "ABC1234"
+    pages = report["files"][0]["pages"]
+    assert [p["extracted_count"] for p in pages] == [33, 0]
+    assert [p["document_type"] for p in pages] == ["pts", "epts"]
+    assert all(p["rotation_clockwise"] == 90 and p["duration_ms"] > 0 for p in pages)
+    assert "no_extracted_fields" in pages[1]["issues"]
+
+
+def test_error_then_conflicting_vins_and_passport(form, monkeypatch):
+    from autodococr.adapters import BackendError
+    service = page_service(form, monkeypatch, BackendError("private"),
+        OCRResult(document_type="pts", fields={"vin_pin":"ABC1234", "manufacture_year":"2020"}),
+        OCRResult(document_type="sts", fields={"vin_pin":"XYZ1234"}),
+        OCRResult(document_type="passport", fields={"number":"000123"}))
+    report = service.process("apply")
+    assert report["errors"][0]["page"] == 1
+    assert report["files"][0]["pages"][0]["rotation_clockwise"] == 90
+    assert report["conflicts"][0]["scope"] == "vehicle"
+    assert flattened(service.client.writes[0]) == {286:"000123"}
+    assert "private" not in json.dumps(report)
+
+
+def test_same_vin_different_year(form, monkeypatch):
+    service = page_service(form, monkeypatch, *[
+        OCRResult(document_type="pts", fields={"vin_pin":"ABC1234", "manufacture_year":year})
+        for year in ("2020", "2021")])
+    report = service.process("apply")
+    assert report["conflicts"][0]["field_id"] == 319
+    assert len(service.client.writes) == 1
+    assert flattened(service.client.writes[0]) == {314:"ABC1234"}
+
+
+def test_different_people_preview(form, monkeypatch):
+    service = page_service(form, monkeypatch,
+        OCRResult(document_type="passport", fields={"number":"000123"}),
+        OCRResult(document_type="passport", fields={"number":"000124"}),
+        OCRResult(document_type="pts", fields={"vin_pin":"ABC1234"}))
+    report = service.process("preview")
+    assert report["conflicts"][0]["scope"] == "person"
+    assert flattened(report["combined_request"]["json"]) == {314:"ABC1234"}
+    assert not service.client.writes
+
+
+def test_unlinked_source(form, monkeypatch):
+    service = page_service(form, monkeypatch,
+        OCRResult(document_type="pts", fields={"vin_pin":"ABC1234"}),
+        OCRResult(document_type="sts", fields={"registration_number":"А001АА77"}))
+    report = service.process("apply")
+    assert report["conflicts"][0]["reason"] == "identity_unverified"
+    assert flattened(service.client.writes[0]) == {314:"ABC1234"}

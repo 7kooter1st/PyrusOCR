@@ -197,7 +197,8 @@ class JobQueue:
                 with self.factory(PyrusConfig.from_environment(req.task_id)) as client:
                     service = PyrusService(client, self.pipeline, load_mapping(os.getenv("PYRUS_MAPPING_PATH")))
                     result = service.process(req.mode, attachment_id=req.attachment_id, form_id=req.form_id, fill_mode=req.fill_mode)
-                if result["errors"] or result["conflicts"]:
+                if result.get("apply_blocked") or (result["errors"] and not any(
+                        p["extracted_count"] for f in result["files"] for p in f["pages"])):
                     event["status"] = "blocked"
             else:
                 options = Options.model_validate_json(fields[b"options"])
@@ -205,6 +206,8 @@ class JobQueue:
             event["result"] = result
         except PipelineError as exc:
             event.update(status="failed", error={"code": exc.code})
+            if hasattr(exc, "report"):
+                event["result"] = exc.report
         except Exception:
             event.update(status="failed", error={"code": "processing_failed"})
         if save:

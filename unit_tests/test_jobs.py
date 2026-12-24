@@ -182,3 +182,15 @@ def test_preview_report_and_opt_out(setup):
             remote.update_fields.assert_not_called()
         else:
             assert c.get(url).status_code == 404
+
+
+def test_saved_pages_on_write_error(setup):
+    from autodococr.contracts import PipelineError
+    app, remote, db = setup
+    remote.update_fields.side_effect = PipelineError("pyrus_request_failed", "private", 502)
+    with TestClient(app(), headers=AUTH) as c:
+        receipt = c.post(PATH, json={**BODY, "save_result": True}).json()
+    report = TestClient(c.app, headers=AUTH).get("/v1/jobs/" + receipt["job_id"]).json()
+    assert report["status"] == "failed"
+    assert report["result"]["files"][0]["pages"][0]["extracted_count"] == 1
+    assert report["result"]["write_performed"] is None
