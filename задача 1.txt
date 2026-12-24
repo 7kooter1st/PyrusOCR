@@ -1,5 +1,41 @@
-# Read-only. Check prompt and OSD threshold in the current container.
-sudo docker exec pyrusocr-qwen-1 python -c "from autodococr.model_runtime import PROMPT; import inspect,autodococr.orientation as o; print(PROMPT[:500]); print([l.strip() for l in inspect.getsource(o.correct_orientation).splitlines() if 'float(confidence' in l])"
+# 1. Check which files are mounted
+sudo docker inspect pyrusocr-qwen-1 --format '{{range .Mounts}}{{println .Destination}}{{end}}'
 
-# Paste the job UUID returned by Postman. No document values or credentials printed.
-read -rp 'Job ID: ' job && sudo docker exec pyrusocr-qwen-1 python -c "import os,sys,uuid,httpx; u='http://127.0.0.1:8000/v1/jobs/'+str(uuid.UUID(sys.argv[1])); resp=httpx.get(u,headers={'Authorization':'Bearer '+os.environ['PYRUSOCR_QUEUE_TOKEN']},trust_env=False); print('HTTP',resp.status_code); j=resp.json(); r=j.get('result',{}); print('JOB',j.get('status'),j.get('error',{}).get('code'),'MODE',r.get('mode'),r.get('fill_mode'),'WRITE',r.get('write_performed')); [print('FILE',i,'TYPE',f.get('document_type'),'ISSUES',f.get('issues'),'FIELDS',[(k,v.get('status')) for k,v in (f.get('result',{}).get('document_field_status') or {}).items() if v.get('status')!='unknown']) for i,f in enumerate(r.get('files',[]),1)]; print('SKIPPED',[(s.get('source'),s.get('reason')) for s in r.get('skipped',[])],'ERRORS',[e.get('code') for e in r.get('errors',[])],'CONFLICTS',len(r.get('conflicts',[])))" "$job"
+# 2. Enter task ID and attachment ID separated by a space
+read -rp 'Task ID and PDF attachment ID: ' task file_id
+
+# 3. Paste through the final PY line. Read only, no GPU or Pyrus writes.
+sudo docker exec -i pyrusocr-qwen-1 python -u - "$task" "$file_id" <<'PY'
+import io, re, sys, subprocess
+from unittest.mock import patch
+from PIL import Image
+from autodococr.pyrus_client import PyrusConfig, PyrusClient
+from autodococr.pyrus_service import selected_attachments, document_pages
+from autodococr.orientation import correct_orientation
+cfg = PyrusConfig.from_environment(int(sys.argv[1]))
+fid = int(sys.argv[2])
+with PyrusClient(cfg) as c:
+    if fid not in [f['id'] for f in selected_attachments(c.get_task(), cfg)]:
+        sys.exit('Attachment not in selected task field')
+    data = c.download(fid)
+if not data.startswith(b'%PDF'):
+    sys.exit('Expected PDF')
+run = subprocess.run
+def observe(*args, **kw):
+    r = run(*args, **kw)
+    text = r.stdout.decode(errors='replace')
+    angle = re.search(r'Rotate:\s*(\d+)', text)
+    score = re.search(r'Orientation confidence:\s*([\d.]+)', text)
+    if r.returncode or not angle or not score:
+        print('OSD failed', r.returncode)
+    else:
+        a, s = int(angle[1]), float(score[1])
+        print('OSD clockwise:', a, 'confidence:', s, 'threshold 5:', a if s>=5 else 0, 'threshold 3:', a if s>=3 else 0)
+    return r
+for n, page in enumerate(document_pages(data),1):
+    im = Image.open(io.BytesIO(page)).convert('RGB')
+    print('PAGE', n, im.size)
+    with patch('autodococr.orientation.subprocess.run',side_effect=observe):
+        result, warnings = correct_orientation(im)
+    print('LIVE',result.size,warnings)
+PY
