@@ -1,12 +1,23 @@
-# 1. Prepare a separate copy on the host. The running container is untouched.
-cd "$HOME/apps/PyrusOCR" && sudo docker compose -f compose.yaml -f compose.qwen-57cde93.yaml exec -T qwen cat /app/autodococr/orientation.py > orientation-osd3.py && sed -i 's/float(confidence\[1\]) < 5:/float(confidence[1]) < 3:/' orientation-osd3.py && grep -F 'float(confidence[1]) < 3:' orientation-osd3.py && python3 -m py_compile orientation-osd3.py && chmod 644 orientation-osd3.py && printf '%s\n' 'services:' '  qwen:' '    volumes:' '      - ./orientation-osd3.py:/app/autodococr/orientation.py:ro' > compose.osd3.yaml && sudo docker compose -f compose.yaml -f compose.qwen-57cde93.yaml -f compose.osd3.yaml config --quiet && echo OSD3_READY
+# Run in Bash, one block at a time. Edit the path if necessary.
+cd ~/apps/PyrusOCR
+src=autodococr/model_runtime.py
+grep -A 4 '^PROMPT' "$src"
 
-# 2. Only after OSD3_READY and when all jobs are finished
-sudo docker compose -f compose.yaml -f compose.qwen-57cde93.yaml -f compose.osd3.yaml up -d --force-recreate --no-deps --no-build --pull never qwen
+# Only if the above shows your new prompt. Wait for active jobs to finish.
+start_pyrus_prompt() (
+set -eu
+test -s "$src"
+python3 -m py_compile "$src"
+printf 'services:\n  qwen:\n    volumes:\n      - ./%s:/app/autodococr/model_runtime.py:ro\n' "$src" > compose.prompt-test.yaml
+dc=(sudo docker compose -f compose.yaml -f compose.qwen-57cde93.yaml)
+if [ -f compose.osd3.yaml ]; then dc+=(-f compose.osd3.yaml); fi
+dc+=(-f compose.prompt-test.yaml)
+"${dc[@]}" config --quiet
+sudo docker start pyrusocr-queue-1
+"${dc[@]}" up -d --force-recreate --no-deps --no-build --pull never qwen
+"${dc[@]}" exec -T qwen python -c "from autodococr.model_runtime import PROMPT; print(PROMPT[:350])"
+)
+start_pyrus_prompt
 
-# 3. Verify the mounted source and wait for status ready
-sudo docker compose -f compose.yaml -f compose.qwen-57cde93.yaml -f compose.osd3.yaml exec -T qwen grep -F 'float(confidence[1]) < 3:' /app/autodococr/orientation.py
+# Repeat after startup
 curl -sS --max-time 10 http://127.0.0.1:8002/ready; echo
-
-# Rollback ONLY if needed (remove the leading #)
-# sudo docker compose -f compose.yaml -f compose.qwen-57cde93.yaml up -d --force-recreate --no-deps --no-build --pull never qwen
