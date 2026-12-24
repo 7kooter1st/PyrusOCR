@@ -1,17 +1,13 @@
-# 1. Check which files are mounted
-sudo docker inspect pyrusocr-qwen-1 --format '{{range .Mounts}}{{println .Destination}}{{end}}'
-
-# 2. Enter task ID and attachment ID separated by a space
+# 1. Run separately
 read -rp 'Task ID and PDF attachment ID: ' task file_id
 
-# 3. Paste through the final PY line. Read only, no GPU or Pyrus writes.
+# 2. Run when GPU is idle. Copy through final PY.
 sudo docker exec -i pyrusocr-qwen-1 python -u - "$task" "$file_id" <<'PY'
-import io, re, sys, subprocess
-from unittest.mock import patch
+import io, sys, time, httpx
 from PIL import Image
 from autodococr.pyrus_client import PyrusConfig, PyrusClient
 from autodococr.pyrus_service import selected_attachments, document_pages
-from autodococr.orientation import correct_orientation
+from autodococr.images import ImagePreprocessor
 cfg = PyrusConfig.from_environment(int(sys.argv[1]))
 fid = int(sys.argv[2])
 with PyrusClient(cfg) as c:
@@ -20,22 +16,33 @@ with PyrusClient(cfg) as c:
     data = c.download(fid)
 if not data.startswith(b'%PDF'):
     sys.exit('Expected PDF')
-run = subprocess.run
-def observe(*args, **kw):
-    r = run(*args, **kw)
-    text = r.stdout.decode(errors='replace')
-    angle = re.search(r'Rotate:\s*(\d+)', text)
-    score = re.search(r'Orientation confidence:\s*([\d.]+)', text)
-    if r.returncode or not angle or not score:
-        print('OSD failed', r.returncode)
-    else:
-        a, s = int(angle[1]), float(score[1])
-        print('OSD clockwise:', a, 'confidence:', s, 'threshold 5:', a if s>=5 else 0, 'threshold 3:', a if s>=3 else 0)
-    return r
-for n, page in enumerate(document_pages(data),1):
-    im = Image.open(io.BytesIO(page)).convert('RGB')
-    print('PAGE', n, im.size)
-    with patch('autodococr.orientation.subprocess.run',side_effect=observe):
-        result, warnings = correct_orientation(im)
-    print('LIVE',result.size,warnings)
+pages = document_pages(data)
+try:
+    page = next(pages)
+finally:
+    pages.close()
+im = Image.open(io.BytesIO(page)).convert('RGB').transpose(Image.Transpose.ROTATE_270)
+buf = io.BytesIO()
+im.save(buf, format='PNG')
+png = buf.getvalue()
+check = ImagePreprocessor().prepare(png)
+print('PAGE 1 rotated clockwise 90:', im.size, 'after preprocessing:', check.width, check.height, check.warnings)
+if 'orientation_corrected' in check.warnings:
+    sys.exit('Unexpected extra rotation. Stop.')
+with httpx.Client(trust_env=False, timeout=3600) as api:
+    for label, params in [('A AUTO', {}), ('B PTS', {'document_type':'pts'})]:
+        print(label, 'START')
+        start = time.monotonic()
+        resp = api.post('http://127.0.0.1:8000/v1/recognize', data=params, files={'file':('page.png',png,'image/png')})
+        print(label, 'HTTP', resp.status_code, 'seconds', round(time.monotonic()-start))
+        if not resp.is_success:
+            break
+        r = resp.json()
+        print('TYPE', r.get('document_type'), 'STATUS',r.get('status'))
+        print('ISSUES',[x.get('code') for x in r.get('issues',[])])
+        for key in ['document_field_status','field_status']:
+            print(key, {k:v.get('status') for k,v in (r.get(key) or {}).items() if v.get('status')!='unknown'})
+        if r.get('document_type')=='pts':
+            print('PTS already selected. Done.')
+            break
 PY
