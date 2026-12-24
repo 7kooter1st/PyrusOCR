@@ -1,8 +1,20 @@
-# 1. Run separately
+# 1. Run separately. Requires a maintenance window, idle queue and no active job.
+cd ~/apps/PyrusOCR
 read -rp 'Task ID and PDF attachment ID: ' task file_id
 
-# 2. Run when GPU is idle. Copy through final PY.
-sudo docker exec -i pyrusocr-qwen-1 python -u - "$task" "$file_id" <<'PY'
+# 2. Paste through the last line run_ocr_check. Keep SSH open.
+run_ocr_check() (
+set -eu
+dc=(sudo docker compose -f compose.yaml -f compose.qwen-57cde93.yaml)
+if [ -f compose.osd3.yaml ]; then dc+=(-f compose.osd3.yaml); fi
+dc+=(-f compose.prompt-test.yaml)
+"${dc[@]}" config --quiet
+sudo docker exec pyrusocr-qwen-1 python -c "import os,redis; assert redis.Redis.from_url(os.environ['PYRUSOCR_REDIS_URL']).xlen(os.getenv('PYRUSOCR_QUEUE_KEY','ocr:qwen'))==0,'Queue not empty'"
+read -rp 'Stop Qwen API for this test? Type YES: ' ok
+[ "$ok" = YES ] || exit 1
+trap 'sudo docker start pyrusocr-qwen-1 || echo RESTART_REQUIRED' EXIT
+sudo docker stop -t 120 pyrusocr-qwen-1
+"${dc[@]}" run --rm --no-deps --pull never -T --entrypoint python qwen -u - "$task" "$file_id" <<'PY'
 import io, sys, time, httpx
 from PIL import Image
 from autodococr.pyrus_client import PyrusConfig, PyrusClient
@@ -25,24 +37,44 @@ im = Image.open(io.BytesIO(page)).convert('RGB').transpose(Image.Transpose.ROTAT
 buf = io.BytesIO()
 im.save(buf, format='PNG')
 png = buf.getvalue()
-check = ImagePreprocessor().prepare(png)
-print('PAGE 1 rotated clockwise 90:', im.size, 'after preprocessing:', check.width, check.height, check.warnings)
-if 'orientation_corrected' in check.warnings:
-    sys.exit('Unexpected extra rotation. Stop.')
-with httpx.Client(trust_env=False, timeout=3600) as api:
-    for label, params in [('A AUTO', {}), ('B PTS', {'document_type':'pts'})]:
-        print(label, 'START')
-        start = time.monotonic()
-        resp = api.post('http://127.0.0.1:8000/v1/recognize', data=params, files={'file':('page.png',png,'image/png')})
-        print(label, 'HTTP', resp.status_code, 'seconds', round(time.monotonic()-start))
-        if not resp.is_success:
-            break
-        r = resp.json()
-        print('TYPE', r.get('document_type'), 'STATUS',r.get('status'))
-        print('ISSUES',[x.get('code') for x in r.get('issues',[])])
-        for key in ['document_field_status','field_status']:
-            print(key, {k:v.get('status') for k,v in (r.get(key) or {}).items() if v.get('status')!='unknown'})
-        if r.get('document_type')=='pts':
-            print('PTS already selected. Done.')
-            break
+
+from autodococr.resident_app import settings_from_environment
+from autodococr.structuring import build_prompt
+from autodococr.adapters import decode_output
+from autodococr.model_runtime import load_runtime
+import tempfile, json, re
+from pathlib import Path
+b=settings_from_environment().backends[0]
+print('Loading model. Pixel limit',b.qwen_max_pixels,'generation limit',b.num_predict)
+fn=load_runtime('qwen',b.model_path,qwen_8bit=b.qwen_8bit,qwen_max_pixels=b.qwen_max_pixels,num_predict=b.num_predict)
+with tempfile.TemporaryDirectory() as tmp:
+    path=Path(tmp)/'input.png'
+    path.write_bytes(ImagePreprocessor().prepare(png).data)
+    start=time.monotonic()
+    text=fn(path,Path(tmp))
+    print('OCR seconds',round(time.monotonic()-start),'chars',len(text))
+    print('OCR markers', {k:k in text.lower() for k in ['vin','2012','19000','6927','renault']})
+    start=time.monotonic()
+    try:
+        answer=fn.structure(build_prompt(text),path,Path(tmp))
+    except Exception as e:
+        sys.exit('GENERATION_FAILED '+type(e).__name__)
+    print('STRUCTURE seconds',round(time.monotonic()-start),'chars',len(answer))
+    try:
+        obj=decode_output(answer)
+        if obj.document_type is None or obj.text:
+            print('EXPECTED_JSON_MISSING')
+        else:
+            print('VALID',obj.document_type,'populated',sum(v is not None for v in obj.fields.values()))
+    except json.JSONDecodeError as e:
+        print('INVALID_JSON',e.msg,'position',e.pos,'length',len(e.doc))
+    except ValueError as e:
+        print('SCHEMA_ERROR',str(e) if str(e) in ['Unknown output field','Raw field values must be strings or null','Unknown document type','Expected fields object'] else 'other')
+    except Exception as e:
+        print('DECODE_FAILED',type(e).__name__)
 PY
+)
+run_ocr_check
+
+# Recovery only if normal restart failed
+# sudo docker start pyrusocr-qwen-1
