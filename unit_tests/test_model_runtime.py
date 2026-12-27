@@ -2,36 +2,7 @@ import sys
 from contextlib import nullcontext
 from types import SimpleNamespace
 
-from autodococr.model_runtime import _load_deepseek, _load_qwen
-
-
-def test_deepseek_reuses_weights_and_disables_document_streaming(monkeypatch, tmp_path, capsys):
-    loads, calls = [], []
-    class Model:
-        def eval(self): return self
-        def to(self, device): return self
-        def infer(self, tokenizer, **kwargs):
-            calls.append(kwargs)
-            print("PRIVATE_STREAM")
-            return "text"
-    def load(*args, **kwargs):
-        loads.append(kwargs)
-        return Model()
-    monkeypatch.setitem(sys.modules, "transformers", SimpleNamespace(
-        AutoModel=SimpleNamespace(from_pretrained=load),
-        AutoTokenizer=SimpleNamespace(from_pretrained=lambda *a, **k: object())))
-    torch = SimpleNamespace(bfloat16="bf16", float16="fp16", cuda=SimpleNamespace(is_bf16_supported=lambda: True), inference_mode=nullcontext)
-    recognize = _load_deepseek(torch, "weights")
-    assert recognize(tmp_path / "input.png", tmp_path) == "text"
-    assert recognize(tmp_path / "input.png", tmp_path) == "text"
-    assert len(loads) == 1 and len(calls) == 2
-    assert recognize.structure('STRUCTURE OCR TEXT', tmp_path / 'input.png', tmp_path) == 'text'
-    assert len(loads) == 1 and len(calls) == 3
-    assert calls[-1]['prompt'] == '<image>\nSTRUCTURE OCR TEXT'
-    assert loads[0]["local_files_only"] and loads[0]["_attn_implementation"] == "eager"
-    assert loads[0]["torch_dtype"] == "bf16" and loads[0]["low_cpu_mem_usage"]
-    assert all(c["eval_mode"] and not c["save_results"] for c in calls)
-    assert "PRIVATE_STREAM" not in capsys.readouterr().out
+from autodococr.model_runtime import _load_qwen
 
 
 def test_qwen_reuses_weights_and_applies_int8_and_generation_limits(monkeypatch, tmp_path):

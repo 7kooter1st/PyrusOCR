@@ -76,13 +76,6 @@ class Extraction:
 
 def extract(result: OCRResult, doc_type: str) -> Extraction:
     vehicle, document = {}, {}
-    if result.pages:
-        for page in result.pages:
-            reading = extract(page, doc_type)
-            for target, source in ((vehicle, reading.vehicle), (document, reading.document)):
-                for key, values in source.items():
-                    target.setdefault(key, []).extend(values)
-        return Extraction(vehicle, document)
     mapping = DOCUMENT_FIELDS.get(doc_type, {})
     lookup = dict(LOOKUP)
     lookup.update({label_key(key): key for key in {*mapping, *FIELDS}})

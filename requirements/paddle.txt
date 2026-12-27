@@ -1,4 +1,0 @@
-# Based on the installed Paddle environment; CUDA runtime installation is platform-specific.
-paddleocr==3.7.0
-paddlepaddle-gpu==3.2.1
-paddlex==3.7.2

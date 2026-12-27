@@ -1,2 +1,0 @@
--r qwen.txt
-bitsandbytes==0.50.2

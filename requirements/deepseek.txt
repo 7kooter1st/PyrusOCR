@@ -1,9 +1,0 @@
-# Based on the installed, separate DeepSeek environment.
-# Choose the torch CUDA wheel separately (existing environment uses cu118).
-torch==2.6.0
-transformers==4.46.3
-accelerate==1.15.0
-Pillow==12.3.0
-einops==0.8.2
-addict==2.4.0
-easydict==1.13

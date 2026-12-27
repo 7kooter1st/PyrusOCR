@@ -1,4 +1,4 @@
-"""Entrypoint for either single-model Linux service."""
+"""Entrypoint for the Qwen service."""
 import os
 
 from .api import create_app
@@ -8,13 +8,12 @@ from .config import Settings
 def settings_from_environment(environ=None):
     env = os.environ if environ is None else environ
     kind = env.get("PYRUSOCR_MODEL_KIND", "")
-    if kind not in {"deepseek", "qwen"}:
-        raise ValueError("PYRUSOCR_MODEL_KIND must be deepseek or qwen")
+    if kind != "qwen":
+        raise ValueError("PYRUSOCR_MODEL_KIND must be qwen")
     backend = {"kind": kind, "execution": "resident",
                "model_path": env.get("PYRUSOCR_MODEL_PATH", "/models"),
                "structured_extraction": env.get("PYRUSOCR_STRUCTURED_EXTRACTION", "true")}
-    if kind == "qwen":
-        backend.update(qwen_8bit=env.get("PYRUSOCR_QWEN_8BIT", "false"),
+    backend.update(qwen_8bit=env.get("PYRUSOCR_QWEN_8BIT", "true"),
                        qwen_max_pixels=env.get("PYRUSOCR_QWEN_MAX_PIXELS", "1048576"),
                        num_predict=env.get("PYRUSOCR_MAX_NEW_TOKENS", "4096"))
     return Settings.model_validate({

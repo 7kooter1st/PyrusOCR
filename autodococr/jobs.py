@@ -54,9 +54,6 @@ class WaitingPipeline:
     def run(self, data, options=None):
         return self._wait(self.pipeline.run, data, options)
 
-    def run_pages(self, pages):
-        return self._wait(self.pipeline.run_pages, list(pages))
-
 
 class JobQueue:
     receipt = Receipt

@@ -1,50 +1,15 @@
 """GPU model factories. Heavy libraries are imported only during API startup."""
-import os
-from contextlib import redirect_stdout
-
 PROMPT = "Extract all visible text verbatim, preserving labels and table rows. No explanations or inferred values."
 
 
 def load_runtime(kind, model_path, *, qwen_8bit=False, qwen_max_pixels=None,
                  num_predict=4096):
-    if kind not in {"deepseek", "qwen"}:
+    if kind != "qwen":
         raise ValueError("Unsupported resident model")
     import torch
     if not torch.cuda.is_available():
         raise RuntimeError("An NVIDIA CUDA GPU is required")
-    if kind == "deepseek":
-        return _load_deepseek(torch, model_path)
     return _load_qwen(torch, model_path, qwen_8bit, qwen_max_pixels, num_predict)
-
-
-def _load_deepseek(torch, model_path):
-    from transformers import AutoModel, AutoTokenizer
-    if not torch.cuda.is_bf16_supported():
-        source = os.path.join(model_path, "modeling_deepseekocr2.py")
-        with open(source, encoding="utf-8") as model_source:
-            if "torch.bfloat16" in model_source.read():
-                raise RuntimeError("T4 requires the prepared FP16 DeepSeek snapshot")
-    tokenizer = AutoTokenizer.from_pretrained(
-        model_path, trust_remote_code=True, local_files_only=True)
-    model = AutoModel.from_pretrained(
-        model_path, trust_remote_code=True, use_safetensors=True,
-        local_files_only=True, _attn_implementation="eager",
-        torch_dtype=torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16, low_cpu_mem_usage=True,
-    ).eval().to("cuda")
-
-    def infer(prompt, image, output):
-        # eval_mode returns text without the upstream token streamer or annotations.
-        # Suppress upstream diagnostic prints too; request data must not reach logs.
-        with torch.inference_mode(), open(os.devnull, "w") as sink, redirect_stdout(sink):
-            return model.infer(
-                tokenizer, prompt="<image>\n" + prompt, image_file=str(image),
-                output_path=str(output), base_size=1024, image_size=768,
-                crop_mode=True, save_results=False, eval_mode=True)
-    def recognize(image, output):
-        return infer("Free OCR.", image, output)
-    # DeepSeek's OCR interface requires the image; reuse it alongside OCR text.
-    recognize.structure = infer
-    return recognize
 
 
 def _load_qwen(torch, model_path, qwen_8bit, qwen_max_pixels, num_predict):

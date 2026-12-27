@@ -10,8 +10,6 @@ from .images import ImagePreprocessor
 from .masks import DOCUMENT_FIELDS, DOCUMENT_MODELS, FIELDS, VehicleMask
 from .normalization import normalize
 from .validation import validate_relations
-from .adapters import OCRResult
-from .images import PreparedImage
 
 class Pipeline:
     def __init__(self, backends, *, max_attempts=2, verify_required=False,
@@ -37,40 +35,7 @@ class Pipeline:
         finally:
             self._lock.release()
 
-    def run_pages(self, pages):
-        """Classify a whole attachment, including continuation pages without headings."""
-        prepared, total_pixels = [], 0
-        for page in pages:
-            image = self.preprocessor.prepare(page)
-            total_pixels += image.width * image.height
-            if total_pixels > 100_000_000:
-                raise PipelineError('document_too_large', 'Превышен суммарный размер страниц', 413)
-            prepared.append(image)
-        if not prepared:
-            raise PipelineError('empty_file', 'Файл пустой', 400)
-        class PagedBackend:
-            def __init__(self, backend):
-                self.backend, self.name = backend, backend.name
-
-            def recognize(self, _):
-                results = [self.backend.recognize(image.data) for image in prepared]
-                types = {classify(result) for result in results} - {'unknown'}
-                if len(types) > 1:
-                    raise PipelineError('mixed_document_pdf', 'В одном вложении обнаружены разные типы документов; разделите файл', 422)
-                if any(r.direct and classify(r) == "unknown" for r in results):
-                    raise PipelineError("unsupported_document", "Не определён тип страницы PDF", 422)
-                return OCRResult(pages=tuple(results), document_type=next(iter(types), None),
-                                 structuring_failed=any(r.structuring_failed for r in results))
-        combined = PreparedImage(b'', prepared[0].width, prepared[0].height,
-                                 list(dict.fromkeys(w for image in prepared for w in image.warnings)))
-        if not self._lock.acquire(timeout=self.acquire_timeout):
-            raise PipelineError('busy', 'Модуль занят, повторите запрос позже', 503)
-        try:
-            return self._run(combined, Options(), [PagedBackend(b) for b in self.backends])
-        finally:
-            self._lock.release()
-
-    def _run(self, image, options, backends=None):
+    def _run(self, image, options):
         started = time.perf_counter()
         attempts, issues = [], [Issue(code=w, message="Предупреждение о качестве снимка") for w in image.warnings]
         vehicle_observed, document_observed = {}, {}
@@ -79,7 +44,7 @@ class Pipeline:
         doc_type, doc_values, doc_info = "unknown", {}, {}
         successful = 0
         type_conflict = False
-        for backend in (backends or self.backends)[:self.max_attempts]:
+        for backend in self.backends[:self.max_attempts]:
             attempts.append(backend.name)
             try:
                 if options.document_type and getattr(backend, "direct", False):

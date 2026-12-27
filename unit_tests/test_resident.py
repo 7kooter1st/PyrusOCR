@@ -46,7 +46,7 @@ def test_start_is_idempotent_and_restart_reloads(tmp_path):
     def load(*args, **kwargs):
         loads.append(1)
         return lambda image, output: "text"
-    backend = ResidentAdapter("deepseek", str(tmp_path), loader=load)
+    backend = ResidentAdapter("qwen", str(tmp_path), loader=load)
     backend.start()
     backend.start()
     assert len(loads) == 1
@@ -86,7 +86,7 @@ def test_not_ready_is_not_successful_health(tmp_path, image_bytes):
 
 
 def test_startup_failure_closes_already_loaded_models(tmp_path):
-    first = ResidentAdapter("deepseek", str(tmp_path), loader=lambda *a, **k: lambda *a: "text")
+    first = ResidentAdapter("qwen", str(tmp_path), loader=lambda *a, **k: lambda *a: "text")
     def fail(*args, **kwargs):
         raise RuntimeError("PRIVATE_STARTUP_DETAILS")
     second = ResidentAdapter("qwen", str(tmp_path), loader=fail)

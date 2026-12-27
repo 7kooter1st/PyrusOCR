@@ -42,17 +42,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        model: [deepseek, qwen, redis, direct]
+        model: [qwen, redis]
     steps:
       - uses: actions/checkout@v4
       - name: Free runner space for CUDA dependencies
-        if: matrix.model == 'qwen' || matrix.model == 'deepseek'
+        if: matrix.model == 'qwen'
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
           df -h /
       - uses: docker/setup-buildx-action@v3
       - name: Validate Compose configuration
-        run: docker compose --profile deepseek --profile qwen config --quiet
+        run: docker compose --profile qwen config --quiet
       - name: Set image name
         id: image
         shell: bash

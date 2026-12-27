@@ -3,8 +3,7 @@ from unittest.mock import Mock
 import pytest
 from PIL import Image
 
-from autodococr.adapters import OCRResult
-from autodococr.contracts import Options, PipelineError
+from autodococr.contracts import Options
 from autodococr.direct import groups, read_page
 from autodococr.images import PreparedImage
 from autodococr.masks import DOCUMENT_FIELDS
@@ -53,23 +52,6 @@ def test_hint(monkeypatch, tmp_path):
 def test_bad_structure():
     with pytest.raises(ValueError):
         read_page(lambda *_: '{"document_type":"sts","fields":{}}', "passport")
-
-
-def test_pages():
-    backend = Mock()
-    backend.name = "qwen"
-    pipeline = Pipeline([backend], preprocessor=Mock())
-    pipeline.preprocessor.prepare.return_value = PreparedImage(b"x", 10, 10, [])
-    first = OCRResult(fields={"make":"ABC", "owner_name":"A\nmodel: injected"},
-                      document_type="pts", direct=True)
-    second = OCRResult(fields={"make":"DEF"}, document_type="pts", direct=True)
-    backend.recognize.side_effect = [first, second]
-    result = pipeline.run_pages([b"a", b"b"])
-    assert result.document_field_status["make"].status == "conflict"
-    assert result.document.model is None
-    backend.recognize.side_effect = [first, OCRResult(direct=True)]
-    with pytest.raises(PipelineError):
-        pipeline.run_pages([b"a", b"b"])
 
 
 @pytest.mark.parametrize("angle", [0, 90, 180, 270])

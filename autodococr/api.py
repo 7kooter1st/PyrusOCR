@@ -1,4 +1,4 @@
-"""Test API: multipart image + required_fields JSON, no retained document data."""
+"""HTTP API: multipart image + required_fields JSON, no retained document data."""
 import json
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, File, Form, Request, UploadFile
@@ -43,7 +43,7 @@ class BodyLimitMiddleware:
         await self.app(scope, replay, send)
 
 def create_app(pipeline=None, settings=None, pyrus_client_factory=None):
-    settings = settings or Settings.from_environment()
+    settings = settings or Settings()
     pipeline = pipeline or settings.build_pipeline()
     jobs = JobQueue(pipeline, pyrus_client_factory)
     @asynccontextmanager
@@ -118,5 +118,3 @@ def create_app(pipeline=None, settings=None, pyrus_client_factory=None):
             await file.close()
 
     return app
-
-app = create_app()

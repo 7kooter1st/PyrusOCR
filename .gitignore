@@ -66,3 +66,6 @@ api/pyrus/*.local.postman_environment.json
 # Project-local Ollama binaries and downloads
 runtime/ollama/
 .downloads/
+
+задача 1.txt
+!.env.pyrus.example

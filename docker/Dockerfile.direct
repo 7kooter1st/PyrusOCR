@@ -1,7 +1,0 @@
-FROM python:3.12-slim-bookworm
-WORKDIR /app
-# NumPy, packaging and sympy are already supplied by the CUDA image.
-RUN python -m pip install --no-cache-dir --no-deps --target /opt/ocr onnxruntime==1.24.4 flatbuffers==25.12.19 protobuf==6.33.5
-ADD --chmod=0644 --checksum=sha256:af9a0a4f317ff0709ce752067807f819cb15d883f8ecad89f28df1c6ee2d9c92 https://huggingface.co/PaddlePaddle/PP-LCNet_x1_0_doc_ori_onnx/resolve/7330ab7039123e46af2dc03154b9969aa412c61d/inference.onnx /opt/ocr/ori.onnx
-COPY autodococr/ ./autodococr/
-COPY api/pyrus/field_mapping.json ./api/pyrus/field_mapping.json

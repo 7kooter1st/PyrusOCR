@@ -227,29 +227,6 @@ def test_pdf_two_pages_and_limits():
         list(document_pages(b'%PDFbroken'))
 
 
-def test_pdf_continuation_and_page_conflicts(image_bytes):
-    class Backend:
-        name = 'pages'
-        def __init__(self, results):
-            self.results = iter(results)
-        def recognize(self, _):
-            return next(self.results)
-    pipeline = Pipeline([Backend([OCRResult(text='Паспорт транспортного средства\nVIN: ABC1234'),
-                                  OCRResult(text='Цвет кузова: красный')])])
-    result = pipeline.run_pages([image_bytes, image_bytes])
-    assert result.document_type.value == 'pts'
-    assert result.document.body_color == 'красный'
-    pipeline = Pipeline([Backend([OCRResult(document_type='pts', fields={'vin_pin': 'ABC1234'}),
-                                  OCRResult(fields={'vin_pin': 'XYZ1234'})])])
-    result = pipeline.run_pages([image_bytes, image_bytes])
-    assert result.document.vin_pin is None
-    assert result.document_field_status['vin_pin'].status.value == 'conflict'
-    pipeline = Pipeline([Backend([OCRResult(document_type='pts'), OCRResult(document_type='passport')])])
-    with pytest.raises(PipelineError) as exc:
-        pipeline.run_pages([image_bytes, image_bytes])
-    assert exc.value.code == 'mixed_document_pdf'
-
-
 def test_safe_file_redirect_and_reject_external_server(image_bytes):
     def handler(request):
         if 'download' in request.url.path:

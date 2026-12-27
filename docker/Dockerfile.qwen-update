@@ -1,8 +1,0 @@
-ARG BASE=pyrusocr-qwen-local:57cde93
-ARG DIRECT
-FROM ${DIRECT} AS update
-FROM ${BASE}
-COPY --from=update /opt/ocr /opt/ocr
-COPY --from=update /app/ /app/
-ENV PYTHONPATH=/opt/ocr PYRUSOCR_ORIENTATION=paddle PYRUSOCR_DIRECT_JSON=true
-RUN python -m pip check && python -c "from autodococr.paddle_orientation import angle, Image; from autodococr.direct import read_page; angle(Image.new('RGB',(256,256)))"

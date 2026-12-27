@@ -17,8 +17,8 @@ class ResidentAdapter:
     def __init__(self, kind, model_path, *, temp_root=None, qwen_8bit=False,
                  qwen_max_pixels=None, num_predict=4096, loader=None,
                  structured_extraction=True):
-        if kind not in {"deepseek", "qwen"}:
-            raise ValueError("Resident backend must be deepseek or qwen")
+        if kind != "qwen":
+            raise ValueError("Resident backend must be qwen")
         self.name = self.kind = kind
         self.model_path = model_path
         self.temp_root = temp_root
